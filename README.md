@@ -50,4 +50,6 @@ The build writes `FlowCopy.exe` in the repository root. The tests create tempora
 
 ## Typography
 
-Hind Siliguri by Indian Type Foundry is embedded in the app and distributed under the [SIL Open Font License 1.1](fonts/OFL.txt).
+FlowCopy uses the Windows Segoe UI sans serif for English and [Noto Serif Bengali 3.000](https://github.com/notofonts/bengali/releases/tag/NotoSerifBengali-v3.000) for Bengali. Bengali typefaces are embedded under the [SIL Open Font License 1.1](fonts/OFL.txt). You can use both scripts in the same filename without installing extra fonts.
+
+[Preview the Bengali interface](docs/bangla.png)

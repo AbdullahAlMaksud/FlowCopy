@@ -1,24 +1,22 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="FlowCopy" Width="798" Height="690" MinWidth="676" MinHeight="568" FontFamily="Hind Siliguri" FontSize="15" WindowStartupLocation="CenterScreen" Background="#EFF6FB" Foreground="#142F42" UseLayoutRounding="True" AllowDrop="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="FlowCopy" Width="778" Height="642" MinWidth="676" MinHeight="568" FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" WindowStartupLocation="CenterScreen" Background="#EFF6FB" Foreground="#192629" UseLayoutRounding="True" AllowDrop="True">
 <Window.Resources>
- <SolidColorBrush x:Key="muted" Color="#496379"/>
- <LinearGradientBrush x:Key="accent" StartPoint="0,0" EndPoint="1,1">
-  <GradientStop Color="#059989" Offset="0"/><GradientStop Color="#006D69" Offset="1"/>
- </LinearGradientBrush>
+ <SolidColorBrush x:Key="muted" Color="#536369"/>
+ <SolidColorBrush x:Key="accent" Color="#006F60"/>
  <LinearGradientBrush x:Key="glass" StartPoint="0,0" EndPoint="1,.86">
   <GradientStop Color="#E5FFFFFF" Offset="0"/><GradientStop Color="#ADFFFFFF" Offset=".65"/><GradientStop Color="#90FFFFFF" Offset="1"/>
  </LinearGradientBrush>
  <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
- <Style x:Key="h" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="17"/></Style>
- <Style x:Key="small" TargetType="TextBlock"><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{StaticResource muted}"/></Style>
+ <Style x:Key="h" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+ <Style x:Key="small" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontSize" Value="{DynamicResource CaptionSize}"/><Setter Property="Foreground" Value="{StaticResource muted}"/></Style>
  <Style x:Key="glyph" TargetType="TextBlock">
   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontWeight" Value="Normal"/>
   <Setter Property="FontSize" Value="15"/><Setter Property="Margin" Value="0,0,8,0"/>
  </Style>
  <Style TargetType="Button">
-  <Setter Property="Background" Value="#A6FFFFFF"/><Setter Property="Foreground" Value="#1D4155"/><Setter Property="BorderBrush" Value="#B8C8DCE5"/>
-  <Setter Property="Padding" Value="14,4"/><Setter Property="MinHeight" Value="36"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Background" Value="#A6FFFFFF"/><Setter Property="Foreground" Value="#2A383B"/><Setter Property="BorderBrush" Value="#CED7DA"/>
+  <Setter Property="Padding" Value="14,4"/><Setter Property="MinHeight" Value="36"/><Setter Property="FontWeight" Value="Normal"/><Setter Property="Cursor" Value="Hand"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-   <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+   <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
    </Border>
    <ControlTemplate.Triggers>
@@ -31,8 +29,7 @@
  </Style>
  <Style x:Key="primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
   <Setter Property="Background" Value="{StaticResource accent}"/><Setter Property="BorderBrush" Value="#28727579"/>
-  <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="16"/><Setter Property="MinHeight" Value="46"/><Setter Property="MinWidth" Value="164"/>
-  <Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#187574" Direction="270" ShadowDepth="4" BlurRadius="12" Opacity=".19"/></Setter.Value></Setter>
+  <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="{DynamicResource ActionSize}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="MinHeight" Value="40"/><Setter Property="MinWidth" Value="138"/>
  </Style>
  <Style TargetType="CheckBox">
   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
@@ -65,7 +62,7 @@
    <Grid>
     <ToggleButton x:Name="toggle" ClickMode="Press" Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-      <Border Name="field" CornerRadius="9" Background="#ACFFFFFF" BorderBrush="#B5C9DBE4" BorderThickness="1">
+      <Border Name="field" CornerRadius="6" Background="#ACFFFFFF" BorderBrush="#CED7DA" BorderThickness="1">
        <Path Data="M0,0 L4,4 L8,0" Stroke="#547284" StrokeLineJoin="Round" StrokeThickness="1.6" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,14,0"/>
       </Border>
       <ControlTemplate.Triggers>
@@ -76,7 +73,7 @@
     </ToggleButton>
     <ContentPresenter IsHitTestVisible="False" Margin="13,0,30,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
     <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-     <Border CornerRadius="10" Margin="0,3,0,0" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="282" Background="#FCFFFFFF" BorderBrush="#C5D8E0" BorderThickness="1" Padding="4">
+     <Border CornerRadius="6" Margin="0,3,0,0" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="282" Background="#FCFFFFFF" BorderBrush="#C5D8E0" BorderThickness="1" Padding="4">
       <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
      </Border>
     </Popup>
@@ -85,14 +82,14 @@
  </Style>
  <Style x:Key="card" TargetType="Border">
   <Setter Property="Background" Value="{StaticResource glass}"/><Setter Property="BorderBrush" Value="#F9FFFFFF"/><Setter Property="BorderThickness" Value="1.3"/>
-  <Setter Property="CornerRadius" Value="20"/><Setter Property="Padding" Value="20,16"/>
+  <Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="18,15"/>
  </Style>
 </Window.Resources>
 <Grid ClipToBounds="True">
  <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
   <GradientStop Offset="0" Color="#DBF5F4"/><GradientStop Offset=".43" Color="#E5EFFB"/><GradientStop Offset="1" Color="#E8E9FF"/>
  </LinearGradientBrush></Grid.Background>
- <Grid.RowDefinitions><RowDefinition Height="82"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+ <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition Height="*"/></Grid.RowDefinitions>
  <Grid IsHitTestVisible="False" Grid.RowSpan="2">
   <Grid.Background><RadialGradientBrush Center=".9,.18" GradientOrigin=".9,.18" RadiusX=".55" RadiusY=".5">
    <GradientStop Color="#9BBFFF" Offset="0"/><GradientStop Color="#00B7D5FF" Offset="1"/>
@@ -105,24 +102,24 @@
   </RadialGradientBrush></Rectangle.Fill></Rectangle>
   <Path Stretch="Fill" Data="M0,510 C340,570 410,50 790,70 L790,700 H0 Z" Stroke="#49FFFFFF" StrokeThickness="1" Fill="#24FFFFFF" Margin="-20,55,-40,-35"/>
  </Grid>
- <DockPanel LastChildFill="False" Margin="28,0">
-  <Border Background="{StaticResource accent}" CornerRadius="12" Width="40" Height="40" BorderBrush="#B0FFFFFF" BorderThickness="1">
-   <Path Data="M 0 0 L 9 9 L 0 18 M 10 0 L 19 9 L 10 18" Stroke="White" StrokeThickness="3.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0,0,0"/>
+ <DockPanel LastChildFill="False" Margin="23,0">
+  <Border Background="{StaticResource accent}" CornerRadius="8" Width="32" Height="32" BorderBrush="#B0FFFFFF" BorderThickness="1">
+   <Path Data="M 0 0 L 7 7 L 0 14 M 8 0 L 15 7 L 8 14" Stroke="White" StrokeThickness="2.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0,0,0"/>
   </Border>
-  <TextBlock FontSize="26" FontWeight="Bold" Margin="11,0,0,0">Flow<Run Foreground="#00796B">Copy</Run></TextBlock>
+  <TextBlock FontSize="21" FontWeight="SemiBold" Margin="10,0,0,1">FlowCopy</TextBlock>
   <Button Name="settings" DockPanel.Dock="Right" VerticalAlignment="Center" BorderBrush="#E8FFFFFF" Background="#88FFFFFF" Padding="12,4">
    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE713;"/><TextBlock Name="settingsText" Text="Explorer"/><Ellipse Name="lamp" Fill="#839AAD" Width="7" Height="7" Margin="9,0,0,0"/></StackPanel>
   </Button>
   <Button Name="lang" DockPanel.Dock="Right" VerticalAlignment="Center" Background="Transparent" Margin="0,0,8,0" BorderBrush="Transparent">
-   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE774;"/><TextBlock Tag="English|বাংলা"/></StackPanel>
+   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE774;"/><TextBlock FontSize="15" Tag="English|বাংলা"/></StackPanel>
   </Button>
  </DockPanel>
- <Grid Grid.Row="1" Name="setup" Margin="26,0,26,22">
+ <Grid Grid.Row="1" Name="setup" Margin="22,0,22,18">
   <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Border Style="{StaticResource card}" Name="sourceCard">
    <DockPanel>
-    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,15">
-     <Border Background="#4EB5CBD7" CornerRadius="12" Padding="3">
+    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,14">
+     <Border Background="#4EB5CBD7" CornerRadius="8" Padding="2">
       <StackPanel Orientation="Horizontal">
        <Button Name="copy" Width="96" MinHeight="34"><StackPanel Orientation="Horizontal"><Path Data="M5 5 H14 V14 H5 Z M10 2 H2 V10" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="18" Height="17" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Tag="কপি|Copy"/></StackPanel></Button>
        <Button Name="move" Width="96" MinHeight="34"><StackPanel Orientation="Horizontal"><Path Data="M9 3 L14 8 9 13 M14 8 H2" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="18" Height="17" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Tag="মুভ|Move"/></StackPanel></Button>
@@ -146,37 +143,31 @@
       </DockPanel></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
      <Grid Name="empty" Background="Transparent" Cursor="Hand">
-      <Rectangle Stroke="#8A61A9AE" StrokeThickness="1.25" StrokeDashArray="4 4" RadiusX="14" RadiusY="14" Fill="#21FFFFFF"/>
+      <Rectangle Stroke="#9379AEAC" StrokeThickness="1" StrokeDashArray="5 4" RadiusX="6" RadiusY="6" Fill="#21FFFFFF"/>
       <Viewbox StretchDirection="DownOnly" Margin="8"><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-       <Viewbox Width="100" Height="80" Margin="0,0,0,10">
-        <Canvas Width="100" Height="80">
-         <Ellipse Width="74" Height="7" Canvas.Left="15" Canvas.Top="69" Fill="#36267B85"><Ellipse.Effect><BlurEffect Radius="7"/></Ellipse.Effect></Ellipse>
-         <Path Data="M10,19 Q10,12 17,12 H39 L47,20 H82 Q89,20 89,27 V62 Q89,70 81,70 H19 Q10,70 10,62 Z">
-          <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".65,1"><GradientStop Color="#18BFA6" Offset="0"/><GradientStop Color="#007383" Offset="1"/></LinearGradientBrush></Path.Fill>
-         </Path>
-         <Rectangle Width="53" Height="50" Canvas.Left="26" Canvas.Top="10" RadiusX="6" RadiusY="6" Fill="#C0E9FC" Stroke="#EBFEFF" RenderTransformOrigin=".5,.5"><Rectangle.RenderTransform><RotateTransform Angle="11"/></Rectangle.RenderTransform></Rectangle>
-         <Rectangle Width="56" Height="44" Canvas.Left="19" Canvas.Top="18" RadiusX="6" RadiusY="6" Fill="White" RenderTransformOrigin=".5,.5"><Rectangle.RenderTransform><RotateTransform Angle="-6"/></Rectangle.RenderTransform></Rectangle>
-         <Path Data="M6,38 Q5,31 13,31 H87 Q95,31 94,38 L89,65 Q88,72 80,72 H20 Q12,72 11,65 Z" Stroke="#C5FFFFFF" StrokeThickness="1.4">
-          <Path.Fill><LinearGradientBrush StartPoint=".05,0" EndPoint=".4,1"><GradientStop Color="#BB6FEAD4" Offset="0"/><GradientStop Color="#F609A5A3" Offset="1"/></LinearGradientBrush></Path.Fill>
-         </Path>
-         <Path Data="M50 42 V60 M41 51 H59" StrokeThickness="3.6" Stroke="White" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-        </Canvas>
-       </Viewbox>
-       <TextBlock HorizontalAlignment="Center" FontSize="21" FontWeight="SemiBold" Tag="ফাইল বা ফোল্ডার এখানে টেনে আনুন|Drop files or folders here"/>
-       <TextBlock HorizontalAlignment="Center" Style="{StaticResource small}" Margin="0,2,0,0" Tag="বেছে নিতে ক্লিক করুন অথবা Ctrl + V চাপুন|Click to browse or press Ctrl + V to paste"/>
+       <Grid Width="55" Height="45" Margin="0,0,0,14" HorizontalAlignment="Center">
+        <Path Data="M3 33 V9 Q3 5 7 5 H20 L26 11 H43 Q47 11 47 15 V20" Stroke="#187265" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="#D5EAE5"/>
+        <Path Data="M9 18 L11 4 H38 L40 18 Z" Fill="White" Stroke="#819F9B" StrokeThickness="1.3" RenderTransformOrigin=".5,.5">
+         <Path.RenderTransform><RotateTransform Angle="-7"/></Path.RenderTransform>
+        </Path>
+        <Path Data="M3 37 L3 22 Q3 18 7 18 H47 Q52 18 51 23 L47 37 Q46 40 43 40 H7 Q3 40 3 37 Z" Fill="#E0F1ED" Stroke="#187265" StrokeThickness="1.8" StrokeLineJoin="Round"/>
+        <Path Data="M21 29 H31 M26 24 V34" Stroke="#126858" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       </Grid>
+       <TextBlock HorizontalAlignment="Center" FontSize="{DynamicResource TitleSize}" FontWeight="SemiBold" Tag="ফাইল বা ফোল্ডার এখানে টেনে আনুন|Drop files or folders here"/>
+       <TextBlock HorizontalAlignment="Center" Style="{StaticResource small}" Margin="0,6,0,0" Tag="ফাইল বেছে নিতে ক্লিক করুন বা Ctrl+V চাপুন|Click to choose files or paste with Ctrl+V"/>
       </StackPanel></Viewbox>
      </Grid>
     </Grid>
    </DockPanel>
   </Border>
-  <Border Grid.Row="1" Style="{StaticResource card}" Margin="0,14,0,0" Padding="20,17,20,19">
+  <Border Grid.Row="1" Style="{StaticResource card}" Margin="0,12,0,0" Padding="18,16,18,17">
    <StackPanel>
     <DockPanel>
      <TextBlock Style="{StaticResource h}" Margin="0,0,18,0" Tag="গন্তব্য|Destination"/>
      <Button Name="browse" DockPanel.Dock="Right" Margin="10,0,0,0" Padding="16,5">
       <StackPanel Orientation="Horizontal"><Path Data="M1 12 V3 H6 L8 5 H14 V7 M1 13 L4 7 H16 L13 13 Z" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="18" Height="17" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Tag="বেছে নিন|Browse"/></StackPanel>
      </Button>
-     <Border CornerRadius="9" BorderThickness="1" BorderBrush="#B7C7DAE4" Background="#B5FFFFFF">
+     <Border CornerRadius="6" BorderThickness="1" BorderBrush="#CED7DA" Background="#B5FFFFFF">
       <Grid><TextBox Name="dest" Padding="11,5" Background="Transparent" VerticalContentAlignment="Center" BorderThickness="0" AllowDrop="False" Height="38"/>
        <TextBlock Name="hint" IsHitTestVisible="False" Margin="13,0" Foreground="#5C7488" Tag="গন্তব্য ফোল্ডার বেছে নিন|Choose a destination folder"/></Grid>
      </Border>
@@ -184,32 +175,32 @@
     <Border Background="#3985A8BD" Height="1" Margin="0,16,0,14"/>
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition Width="1.18*"/><ColumnDefinition Width="*"/><ColumnDefinition Width=".95*"/></Grid.ColumnDefinitions>
-     <StackPanel Margin="0,0,14,0"><TextBlock Style="{StaticResource small}" Margin="0,0,0,5" Tag="একই নামের ফাইল পেলে|File conflicts"/><ComboBox Name="policy" SelectedIndex="0"><ComboBoxItem Tag="এড়িয়ে যান|Skip existing"/><ComboBoxItem Tag="দুটোই রাখুন|Keep both"/><ComboBoxItem Tag="প্রতিস্থাপন করুন|Replace existing"/></ComboBox></StackPanel>
-   <StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Style="{StaticResource small}" Margin="0,0,0,5" Tag="একসাথে ফাইল সংখ্যা|Parallel files"/><ComboBox Name="threads" SelectedIndex="0"><ComboBoxItem Tag="৬ (ডিফল্ট)|6 (default)"/><ComboBoxItem>1</ComboBoxItem><ComboBoxItem>2</ComboBoxItem><ComboBoxItem>4</ComboBoxItem><ComboBoxItem>8</ComboBoxItem><ComboBoxItem>12</ComboBoxItem><ComboBoxItem>16</ComboBoxItem><ComboBoxItem>24</ComboBoxItem></ComboBox></StackPanel>
+     <StackPanel Margin="0,0,14,0"><TextBlock Style="{StaticResource small}" Margin="0,0,0,7" Tag="একই নামের ফাইল পেলে|If a file exists"/><ComboBox Name="policy" SelectedIndex="0"><ComboBoxItem Tag="এড়িয়ে যান|Skip existing"/><ComboBoxItem Tag="দুটোই রাখুন|Keep both"/><ComboBoxItem Tag="প্রতিস্থাপন করুন|Replace existing"/></ComboBox></StackPanel>
+   <StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Style="{StaticResource small}" Margin="0,0,0,7" Tag="একসঙ্গে ফাইলের সংখ্যা|Parallel files"/><ComboBox Name="threads" SelectedIndex="0"><ComboBoxItem Tag="৬ (ডিফল্ট)|6 (default)"/><ComboBoxItem>1</ComboBoxItem><ComboBoxItem>2</ComboBoxItem><ComboBoxItem>4</ComboBoxItem><ComboBoxItem>8</ComboBoxItem><ComboBoxItem>12</ComboBoxItem><ComboBoxItem>16</ComboBoxItem><ComboBoxItem>24</ComboBoxItem></ComboBox></StackPanel>
    <CheckBox Name="verify" Grid.Column="2" Margin="9,24,0,0" Tag="SHA-256 যাচাই|Verify SHA-256"/>
 
     </Grid>
    </StackPanel>
   </Border>
-  <DockPanel Grid.Row="2" Margin="3,19,0,0">
+  <DockPanel Grid.Row="2" Margin="1,16,0,0">
    <Button DockPanel.Dock="Right" Name="start" Style="{StaticResource primary}"/>
    <TextBlock Style="{StaticResource glyph}" Text="&#xE946;" Foreground="#436B7A" Margin="0,0,9,0"/>
-   <TextBlock Name="help" Foreground="#365866" FontSize="14" TextWrapping="Wrap" Margin="0,0,12,0"/>
+   <TextBlock Name="help" Foreground="#314D57" FontSize="{DynamicResource CaptionSize}" TextWrapping="Wrap" Margin="0,0,12,0"/>
   </DockPanel>
  </Grid>
- <Grid Grid.Row="1" Margin="26,0,26,22" Name="progress" Visibility="Collapsed">
+ <Grid Grid.Row="1" Margin="22,0,22,18" Name="progress" Visibility="Collapsed">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel Margin="0,0,0,16"><TextBlock Name="status" FontSize="22" FontWeight="SemiBold"/><TextBlock HorizontalAlignment="Right" FontSize="24" Foreground="#00796B" FontWeight="SemiBold" Name="percent"/></DockPanel>
+  <DockPanel Margin="0,0,0,16"><TextBlock Name="status" FontSize="20" FontWeight="SemiBold"/><TextBlock HorizontalAlignment="Right" FontSize="24" Foreground="#00796B" FontWeight="SemiBold" Name="percent"/></DockPanel>
   <Border Grid.Row="1" Style="{StaticResource card}">
    <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <DockPanel><StackPanel><TextBlock Tag="গতি|Speed" Style="{StaticResource small}"/><TextBlock Name="speed" FontSize="21" FontWeight="SemiBold"/></StackPanel>
-     <StackPanel HorizontalAlignment="Right"><TextBlock Tag="সময়|Elapsed" Style="{StaticResource small}" HorizontalAlignment="Right"/><TextBlock Name="elapsed" FontSize="21" FontWeight="SemiBold"/></StackPanel></DockPanel>
+    <DockPanel><StackPanel><TextBlock Tag="গতি|Speed" Style="{StaticResource small}"/><TextBlock Name="speed" FontSize="20" FontWeight="SemiBold"/></StackPanel>
+     <StackPanel HorizontalAlignment="Right"><TextBlock Tag="সময়|Elapsed" Style="{StaticResource small}" HorizontalAlignment="Right"/><TextBlock Name="elapsed" FontSize="20" FontWeight="SemiBold"/></StackPanel></DockPanel>
     <Grid Grid.Row="1" Name="plot" Margin="0,15,0,12" Background="#56D4F5EE" ClipToBounds="True">
-     <Path Name="area" Opacity=".5"><Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#62D8BC" Offset="0"/><GradientStop Color="#00BCF5E5" Offset="1"/></LinearGradientBrush></Path.Fill></Path><Polyline Name="line" Stroke="#008F7A" StrokeThickness="2" StrokeLineJoin="Round"/>
+     <Path Name="area" Opacity=".5"><Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#67BBA5" Offset="0"/><GradientStop Color="#00BCF5E5" Offset="1"/></LinearGradientBrush></Path.Fill></Path><Polyline Name="line" Stroke="#008F7A" StrokeThickness="2" StrokeLineJoin="Round"/>
     </Grid>
     <ProgressBar Grid.Row="2" Name="bar" Height="8" Maximum="100" Foreground="#008979" Background="#E3EAF1" BorderThickness="0"/>
-    <DockPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock Name="done" FontWeight="SemiBold"/><TextBlock Name="size" HorizontalAlignment="Right" Foreground="#465B72"/></DockPanel>
+    <DockPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock Name="done" FontWeight="SemiBold"/><TextBlock Name="size" HorizontalAlignment="Right" Foreground="#44555E"/></DockPanel>
    </Grid>
   </Border>
   <StackPanel Grid.Row="2" Margin="2,14,2,16">
@@ -223,8 +214,8 @@
    <Button DockPanel.Dock="Right" Name="cancel" Margin="0,0,10,0"/>
   </DockPanel>
  </Grid>
- <Border Name="shade" Grid.RowSpan="2" Background="#660F2138" Visibility="Collapsed">
-  <Border Style="{StaticResource card}" Width="534" Background="#FCF5FBFF" VerticalAlignment="Center" Padding="26">
+ <Border Name="shade" Grid.RowSpan="2" Background="#64112027" Visibility="Collapsed">
+  <Border Style="{StaticResource card}" Width="534" Background="#FCFAFCFC" VerticalAlignment="Center" Padding="26">
    <StackPanel>
     <TextBlock FontSize="20" FontWeight="SemiBold" Tag="Windows Explorer সেটিংস|Windows Explorer settings" Margin="0,0,0,20"/>
     <CheckBox Name="hot" FontWeight="SemiBold" Tag="Explorer-এ Ctrl + V দিয়ে FlowCopy খুলুন|Use FlowCopy for Ctrl + V in Explorer"/>

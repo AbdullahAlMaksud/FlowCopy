@@ -16,12 +16,12 @@ try {
  $resource = "$assembly.g.resources"
  $writer = New-Object System.Resources.ResourceWriter -ArgumentList (Join-Path $PSScriptRoot $resource)
  try {
-    foreach ($face in 'Light','Regular','Medium','SemiBold','Bold') {
-       $file = "fonts/HindSiliguri-$face.ttf"
+    foreach ($face in 'Regular','SemiBold','Bold') {
+       $file = "fonts/NotoSerifBengali-$face.ttf"
        $writer.AddResource($file.ToLowerInvariant(), [IO.File]::OpenRead((Join-Path $PSScriptRoot $file)), $true)
     }
  } finally { $writer.Dispose() }
- & $compiler @opts "/resource:$resource,$resource" /resource:fonts/OFL.txt,HindSiliguri.OFL.txt /codepage:65001 /win32manifest:app.manifest Engine.cs Explorer.cs App.cs
+ & $compiler @opts "/resource:$resource,$resource" /resource:fonts/OFL.txt,NotoSerifBengali.OFL.txt /codepage:65001 /win32manifest:app.manifest Engine.cs Explorer.cs App.cs
  if($LASTEXITCODE){throw 'Compilation failed'}
  if($Preview){ & .\Preview.exe; if($LASTEXITCODE){throw 'Preview failed'} }
 } finally { Pop-Location }

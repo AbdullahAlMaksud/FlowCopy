@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("FlowCopy")]
 [assembly:AssemblyProduct("FlowCopy")]
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyFileVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyFileVersion("1.1.0.0")]
 
 namespace FlowCopy {
 public class Source {
@@ -52,7 +52,7 @@ class App {
     void Alert(string text){Prompt(text,false);}
     bool Confirm(string text){return Prompt(text,true);}
     bool Prompt(string text,bool confirm){
-        var dialog=new Window{Title="FlowCopy",FontFamily=w.FontFamily,FontSize=15,Width=460,
+        var dialog=new Window{Title="FlowCopy",FontFamily=w.FontFamily,FontSize=w.FontSize,Width=460,
             SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,
             Owner=w,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brush("#F4F7FB"),Foreground=w.Foreground};
         var panel=new StackPanel{Margin=new Thickness(22)};
@@ -83,6 +83,11 @@ class App {
     }
     static SolidColorBrush Brush(string hex){return (SolidColorBrush)new BrushConverter().ConvertFromString(hex);}
     void Refresh(){
+        w.FontSize=en?14:16;
+        w.Resources["CaptionSize"]=en?13.0:14.5;
+        w.Resources["ActionSize"]=en?14.0:16.0;
+        w.Resources["TitleSize"]=en?18.0:20.0;
+        TextOptions.SetTextFormattingMode(w,en?TextFormattingMode.Display:TextFormattingMode.Ideal);
         Translate(w);
         if(tray!=null && tray.ContextMenuStrip!=null)tray.ContextMenuStrip.Items[1].Text=L("বন্ধ করুন","Exit");
         Mode(move);
@@ -93,12 +98,13 @@ class App {
         move=m;
         foreach(string id in new[]{"copy","move"}){
             bool set=(id=="move")==move;
-            Btn(id).Background=set?(System.Windows.Media.Brush)w.FindResource("accent"):Brushes.Transparent;
-            Btn(id).BorderBrush=Brushes.Transparent;
-            Btn(id).Foreground=set?Brushes.White:Brush("#3B5770");
+            Btn(id).Background=set?Brushes.White:Brushes.Transparent;
+            Btn(id).BorderBrush=set?Brush("#CBD5D8"):Brushes.Transparent;
+            Btn(id).Foreground=set?Brush("#00695E"):Brush("#4E5D66");
+            Btn(id).FontWeight=set?FontWeights.SemiBold:FontWeights.Normal;
         }
-        Btn("start").Content=move?L("মুভ শুরু করুন  →","Start move  →"):L("কপি শুরু করুন  →","Start copy  →");
-        Txt("help").Text=move?L("অন্য ড্রাইভে মুভের সময় SHA-256 যাচাই করা হবে।","Cross-drive moves always use SHA-256 verification."):L("একই নামের ফোল্ডার একসাথে মিশে যাবে।","Folders with the same name will be merged.");
+        Btn("start").Content=move?L("মুভ শুরু করুন","Start move"):L("কপি শুরু করুন","Start copy");
+        Txt("help").Text=move?L("অন্য ড্রাইভে মুভের সময় SHA-256 যাচাই করা হবে।","Cross-drive moves always use SHA-256 verification."):L("একই নামের ফোল্ডারের ফাইলগুলো একসঙ্গে রাখা হবে।","Folders with the same name will be merged.");
         Box("verify").IsEnabled=!move;
     }
     void UpdateList(){
@@ -257,7 +263,7 @@ class App {
     }
     void Report(){
         var report=new Window{Title="FlowCopy • "+L("রিপোর্ট","Report"),FontFamily=w.FontFamily,Width=660,Height=400,Owner=w,WindowStartupLocation=WindowStartupLocation.CenterOwner};
-        var content=new TextBox{IsReadOnly=true,Padding=new Thickness(18),TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,FontSize=14};
+        var content=new TextBox{IsReadOnly=true,Padding=new Thickness(18),TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,FontSize=w.FontSize};
         content.Text=Txt("status").Text+"\r\n"+Txt("done").Text+"    "+Txt("size").Text+"\r\n"+Txt("issues").Text+"\r\n"+Txt("to").Text+"\r\n\r\n"+
             String.Join("\r\n",job.Sources.Take(100))+(job.Sources.Length>100?"\r\n…":"")+"\r\n\r\n"+String.Join("\r\n",t.Notes.Select(LocalNote))+(t.Errors+t.Skipped>1000?"\r\n…":"");
         report.Content=content;report.ShowDialog();
@@ -265,7 +271,8 @@ class App {
     void Init(){
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Window.xaml"))w=(Window)XamlReader.Load(s);
         var pack=new Uri("pack://application:,,,/"+Assembly.GetExecutingAssembly().GetName().Name+";component/");
-        w.FontFamily=new FontFamily(pack,"./fonts/#Hind Siliguri");
+        // Resolve by script so mixed names, extensions and numbers keep the same face in either UI language.
+        w.FontFamily=new FontFamily(pack,"Segoe UI, ./fonts/#Noto Serif Bengali, Global User Interface");
         On("lang",delegate{en=!en;Refresh();Preferences.English=en;});
         On("copy",()=>Mode(false));On("move",()=>Mode(true));
         On("settings",()=>Settings(true));On("back",()=>Settings(false));
@@ -364,27 +371,39 @@ class App {
         try{app.Run();}finally{listener.Unregister(null);}
     }
 #if PREVIEW
-    void Shot(string file){
-        w.Measure(new Size(780,646));w.Arrange(new Rect(0,0,780,646));w.UpdateLayout();
-        var root=(FrameworkElement)w.Content;root.Measure(new Size(780,646));root.Arrange(new Rect(0,0,780,646));root.UpdateLayout();
-        var bmp=new RenderTargetBitmap(780,646,96,96,PixelFormats.Pbgra32);
+    void Shot(string file,int width=760,int height=598){
+        w.Measure(new Size(width,height));w.Arrange(new Rect(0,0,width,height));w.UpdateLayout();
+        var root=(FrameworkElement)w.Content;root.Measure(new Size(width,height));root.Arrange(new Rect(0,0,width,height));root.UpdateLayout();
+        var bmp=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
         bmp.Render(root);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));
         using(var f=File.Create(file))encoder.Save(f);
+    }
+    static void ReadFaces(Drawing drawing,HashSet<string> faces){
+        var group=drawing as DrawingGroup;
+        if(group!=null)foreach(var child in group.Children)ReadFaces(child,faces);
+        var run=drawing as GlyphRunDrawing;
+        if(run!=null)faces.Add(run.GlyphRun.GlyphTypeface.FontUri.ToString());
+    }
+    void CheckType(){
+        foreach(var weight in new[]{FontWeights.Normal,FontWeights.SemiBold,FontWeights.Bold}){
+            var sample=new TextBlock {FontFamily=w.FontFamily,FontWeight=weight,FontSize=14,Text="Report ১২৩ সংযুক্তি.xlsx"};
+            sample.Measure(new Size(500,80));sample.Arrange(new Rect(0,0,500,80));sample.UpdateLayout();
+            var faces=new HashSet<string>();
+            ReadFaces(VisualTreeHelper.GetDrawing(sample),faces);
+            Console.WriteLine(weight+" mixed run: "+string.Join(", ",faces));
+            if(!faces.Any(f=>f.ToLowerInvariant().Contains("notoserifbengali"))||!faces.Any(f=>f.ToLowerInvariant().Contains("segoeui") || f.ToLowerInvariant().Contains("seguisb")))
+                throw new Exception("Missing typeface for mixed-language text.");
+        }
     }
     void Preview(){
         new Application();Init();
         Console.WriteLine("Default UI: "+Btn("start").Content);
-        foreach(var weight in new[]{FontWeights.Light,FontWeights.Normal,FontWeights.Medium,FontWeights.SemiBold,FontWeights.Bold}){
-            GlyphTypeface face;
-            var type=new Typeface(w.FontFamily,FontStyles.Normal,weight,FontStretches.Normal);
-            if(!type.TryGetGlyphTypeface(out face))throw new Exception("Missing font: "+weight);
-            Console.WriteLine(weight+" -> "+face.FontUri+" "+face.Weight);
-        }
+        CheckType();
         en=true;Refresh();Shot("home.png");
-        en=false;Refresh();Shot("bn.png");
+        en=false;Refresh();Shot("bn.png");Shot("compact.png",658,524);
         if(LocalNote("SKIP   abc   —   Already exists")!="এড়িয়ে যাওয়া   abc   —   একই নামের ফাইল আছে")throw new Exception("Report localization failed.");
         Settings(true);Shot("options.png");Settings(false);
-        en=true;Refresh();Add(new[]{Assembly.GetExecutingAssembly().Location});Shot("en.png");
+        en=true;Refresh();Add(new[]{@"C:\Projects\বার্ষিক প্রতিবেদন ২০২৬.pdf",@"C:\Projects\Invoices.xlsx"});Shot("en.png");
         Settings(true);Shot("settings.png");Settings(false);
         job=new Job{Target=@"D:\Backup\Projects"};t=new Transfer(job){Done=2000,Found=3000,Bytes=4096000,Total=6144000,Scanned=true,Current=@"C:\Projects\Assets\icons\arrow.svg"};
         Show("setup",false);Show("progress",true);
