@@ -1,5 +1,7 @@
 # FlowCopy · Windows x64
 
+**সম্পূর্ণ বিনামূল্যে ও ওপেন সোর্স** · [MIT লাইসেন্স](LICENSE) · [প্রজেক্টে কাজ করার নির্দেশিকা](README.md#work-on-flowcopy)
+
 **FlowCopy.exe** চালান। ইনস্টল করতে হবে না। Windows 10/11 x64 ও .NET Framework 4.8 বা পরের সংস্করণ দরকার। ফাইলটি ডিজিটালি সই করা হয়নি।
 
 ## ভাষা বেছে নিন
@@ -37,6 +39,28 @@
 ## পরীক্ষা
 
 একই মেশিনে ৩,০০০টি ২ KiB ফাইল নিয়ে দুইবার পরীক্ষায় ৬টি একসাথে কপি করতে ১৬.৬৪ ও ৭.৪৭ সেকেন্ড, আর ১টি করে কপি করতে ৩০.৩৮ ও ১৪.৭০ সেকেন্ড লেগেছে। প্রতি পরীক্ষায় ৬টির রান আগে হয়েছে। কপি হয়ে যাওয়া সব ফাইল বাইট ধরে মিলেছে। Windows Explorer-এর সঙ্গে সরাসরি তুলনা করা হয়নি। ডিস্ক, ক্যাশ, অ্যান্টিভাইরাস ও অন্য চলমান কাজের কারণে ফল বদলাতে পারে।
+
+## প্রজেক্টে কাজ করার নিয়ম
+
+১. আগে [ইস্যুগুলো](https://github.com/AbdullahAlMaksud/FlowCopy/issues) দেখুন। বড় পরিবর্তন নিয়ে আলোচনা করে [রিপো ফর্ক করুন](https://github.com/AbdullahAlMaksud/FlowCopy/fork)। Windows x64-এ Git ও .NET Framework 4.8 লাগবে। নিচে `YOUR-USERNAME` বদলে নিজের GitHub ইউজারনেম দিন। PowerShell-এ চালান
+
+```powershell
+git clone https://github.com/YOUR-USERNAME/FlowCopy.git
+Set-Location FlowCopy
+git remote add upstream https://github.com/AbdullahAlMaksud/FlowCopy.git
+git fetch upstream
+git switch --no-track -c fix/report-wrapping upstream/main
+.\build.ps1
+.\test.ps1
+```
+
+২. কপি বা মুভের কাজের জন্য `Engine.cs`, উইন্ডোর জন্য `Window.xaml` ও `App.cs`, আর Explorer-এর জন্য `Explorer.cs` দেখুন। অ্যাপটি চালাতে `.\FlowCopy.exe` লিখুন। আবার বিল্ড করার আগে ট্রে আইকন থেকেও অ্যাপ বন্ধ করুন।
+
+৩. পরিবর্তনের পর আবার বিল্ড ও টেস্ট করুন। নতুন পরীক্ষাগুলো `Tests.cs`-এ রাখুন। নমুনা ফাইল দিয়ে দেখুন কোনো ফাইল মুভ করতে না পারলে মূল ফাইলটি অক্ষত থাকে কি না। `.\build.ps1 -Preview` দিয়ে বাংলা ও ইংরেজি ইন্টারফেসের ছবি তৈরি করা যায়।
+
+৪. ওয়েবসাইটের ফাইলগুলো `docs` ফোল্ডারে আছে। [স্থানীয়ভাবে সাইট চালিয়ে](README.md#preview-the-website) মোবাইল ও ডেস্কটপে দুই ভাষার লেখা, ডাউনলোড লিংক ও ডেমো পরীক্ষা করুন।
+
+৫. শুধু প্রয়োজনীয় ফাইল কমিট করে নিজের ব্রাঞ্চে পুশ করুন। মূল রিপোর `main` ব্রাঞ্চে পুল রিকোয়েস্ট পাঠান। কী বদলালেন, কেন বদলালেন ও কোন পরীক্ষাগুলো চালিয়েছেন লিখুন। ইন্টারফেস বদলালে দুই ভাষার স্ক্রিনশট দিন। [কমান্ডসহ বিস্তারিত নির্দেশিকা](README.md#submit-a-change) ও [অবদান রাখার নিয়ম](CONTRIBUTING.md) দেখুন।
 
 ## সোর্স কোড
 
