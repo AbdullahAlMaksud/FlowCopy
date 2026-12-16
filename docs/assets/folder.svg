@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="96" viewBox="0 0 116 96">
+ <defs>
+ <linearGradient id="back" x2="0.2" y2="1"><stop stop-color="#ffcd54"/><stop offset="1" stop-color="#ee9000"/></linearGradient>
+ <linearGradient id="front" x1=".15" y1="0" x2=".3" y2="1"><stop stop-color="#fff198"/><stop offset=".54" stop-color="#ffda54"/><stop offset="1" stop-color="#ffbf2d"/></linearGradient>
+ <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fffce2"/><stop offset="1" stop-color="#ffe16b"/></linearGradient>
+ <linearGradient id="sheet" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c6deeb"/></linearGradient>
+ <filter id="blur" x="-.4" y="-.8" width="1.8" height="2.6"><feGaussianBlur stdDeviation="2.4"/></filter>
+ </defs>
+ <path d="M8 17Q8 10 15 10H40C45 10 47 11 50 14L56 19H100Q108 19 108 27L105 76Q105 84 97 84H17Q10 84 10 77Z" fill="url(#back)" stroke="#eca32c" stroke-width=".7"/>
+ <path d="M10 17Q10 12 15 12H40Q45 12 49 16L55 21H99Q106 21 106 26" stroke="#ffe590" stroke-width="2" fill="none"/>
+ <g transform="rotate(-5 55 46)"><rect x="16" y="21" width="77" height="46" rx="4" fill="url(#sheet)" stroke="#d4e4e9"/></g>
+ <g transform="rotate(4 58 46)"><rect x="22" y="25" width="79" height="44" rx="4" fill="url(#sheet)" stroke="#dce4ec"/></g>
+ <path d="M12 38H48Q51 38 54 34L58 30Q61 27 66 27H104Q110 27 110 35L105 78Q104 86 96 86H19Q11 86 10 78L6 45Q5 38 12 38Z" fill="#a15700" opacity=".2" filter="url(#blur)"/>
+ <path d="M12 36H46Q51 36 54 32L58 28Q61 25 66 25H104Q112 25 111 33L106 78Q105 85 97 85H18Q10 85 9 78L5 43Q4 36 12 36Z" fill="url(#front)" stroke="#f5b532" stroke-width=".85"/>
+ <path d="M6 46L6 43Q6 37 12 37H46Q51 37 55 33L59 29Q62 26 66 26H104Q111 26 110 33" stroke="url(#shine)" stroke-width="2" fill="none"/>
+ </svg>

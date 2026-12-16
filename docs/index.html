@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FlowCopy — Fast file transfers for Windows</title>
+  <meta name="description" content="Copy and move large folders on Windows with parallel transfers, SHA-256 checks and Explorer shortcuts. A free, portable app in English and Bengali.">
+  <meta name="theme-color" content="#eefafb">
+  <link rel="canonical" href="https://abdullahalmaksud.github.io/FlowCopy/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FlowCopy — Move more. Wait less.">
+  <meta property="og:description" content="Parallel file transfers for Windows. Download the portable app, explore the interface or contribute on GitHub.">
+  <meta property="og:url" content="https://abdullahalmaksud.github.io/FlowCopy/">
+  <meta property="og:image" content="https://abdullahalmaksud.github.io/FlowCopy/flowcopy.png">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/flow.png" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 1h10.2v10.2H1zm11.8 0H23v10.2H12.8zM1 12.8h10.2V23H1zm11.8 0H23V23H12.8z"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .65A11.63 11.63 0 0 0 8.32 23.3c.58.11.8-.25.8-.56l-.02-2.17c-3.24.7-3.92-1.38-3.92-1.38-.53-1.34-1.3-1.7-1.3-1.7-1.05-.73.09-.71.09-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.73 1.26 3.4.96.1-.75.4-1.27.74-1.56-2.59-.29-5.3-1.29-5.3-5.74 0-1.27.45-2.3 1.19-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.83 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.08.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16l-.02 3.22c0 .31.22.67.8.56A11.63 11.63 0 0 0 12 .65Z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.2v17.6L20 12Z"/></symbol>
+  <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.6"/></symbol>
+  <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M3.5 10a8.8 8.8 0 1 1 1.7 7.7M3.5 4v6h6"/></symbol>
+  <symbol id="gauge" viewBox="0 0 24 24"><path d="M3.5 18a10 10 0 1 1 17 0M12 14l5-6M5 13h1m1-5 .8.8M12 6v1"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.7 5.3v6.2c0 4.3 3.1 7.8 8.3 10.5 5.2-2.7 8.3-6.2 8.3-10.5V5.3ZM8.4 11.6l2.5 2.6 4.9-5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M2 17V6a2 2 0 0 1 2-2h5l2.5 2.5H19a2 2 0 0 1 2 2v1M2 18l2-7a2 2 0 0 1 2-1.5h15a1 1 0 0 1 1 1.4l-2 7.5a2 2 0 0 1-2 1.6H4a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M10 7v6m-3-3h6"/></symbol>
+</svg>
+<a class="skip" href="#main" data-bn="মূল অংশে যান">Skip to content</a>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="assets/mark.svg" width="36" height="36" alt="">FlowCopy</a>
+    <nav id="links">
+      <a href="#features" data-bn="ফিচার">Features</a>
+      <a href="#guide" data-bn="ব্যবহারবিধি">How it works</a>
+      <a href="#contribute" data-bn="অবদান রাখুন">Contribute</a>
+      <a href="#faq" data-bn="প্রশ্নোত্তর">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <button id="language" type="button"><svg><use href="#globe"/></svg><span lang="bn" data-bn="English">বাংলা</span></button>
+      <a class="git button" href="https://github.com/AbdullahAlMaksud/FlowCopy" aria-label="FlowCopy on GitHub"><svg><use href="#git"/></svg><span>GitHub</span><svg><use href="#out"/></svg></a>
+      <button id="burger" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+   <div class="wrap split">
+    <div class="intro">
+      <a class="release" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/tag/v1.1.0"><i></i><span data-bn="সংস্করণ ১.১.০ প্রকাশিত">Version 1.1.0 is here</span><svg><use href="#right"/></svg></a>
+      <h1><span data-bn="হাজারো ফাইল।">Move more.</span><br><em data-bn="কম অপেক্ষা।">Wait less.</em></h1>
+      <p class="lede" data-bn="Windows-এ একসঙ্গে অনেক ফাইল কপি বা মুভ করুন। ট্রান্সফার থামান, আবার শুরু করুন আর কপি শেষে ডেটা মিলিয়ে নিন।">Copy and move thousands of files on Windows. Transfer in parallel, pause when you need to, and verify every copy.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.1.0/FlowCopy.exe"><svg><use href="#win"/></svg><span data-bn="Windows-এর জন্য ডাউনলোড">Download for Windows</span></a>
+        <a class="tour" href="#guide"><span class="play"><svg><use href="#play"/></svg></span><span data-bn="যেভাবে কাজ করে">How it works</span></a>
+      </div>
+      <p class="meta">Windows 10 / 11 <span>·</span> x64 <span>·</span> 1 MB <span>·</span> <a href="#verify" data-bn="চেকসাম যাচাই">Verify download</a></p>
+    </div>
+    <div class="demo" role="group" aria-label="Illustrative file transfer demo">
+      <div class="windowbar"><img src="assets/mark.svg" alt="" width="25" height="25">FlowCopy
+        <span class="win-controls" aria-hidden="true"><svg viewBox="0 0 100 16"><path d="M1 8h11M43 3h10v10H43ZM85 3l10 10M95 3 85 13"/></svg></span>
+      </div>
+      <div class="demo-core">
+        <div class="journey" aria-hidden="true">
+          <img src="assets/folder.svg" alt="" width="96" height="80">
+          <div class="trail"></div>
+          <svg class="arrows" viewBox="0 0 62 32"><path d="m4 5 11 11L4 27"/><path d="m23 5 11 11-11 11"/><path d="m42 5 11 11-11 11"/></svg>
+          <div class="trail"></div>
+          <img src="assets/folder.svg" alt="" width="96" height="80">
+        </div>
+        <div class="status"><strong id="state" data-bn="ফাইল কপি হচ্ছে">Copying files</strong><strong id="percent">68%</strong></div>
+        <div class="chart">
+          <svg viewBox="0 0 500 95" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2bd7b3" stop-opacity=".48"/><stop offset="1" stop-color="#7af2d9" stop-opacity=".12"/></linearGradient></defs>
+            <path d="M0 17H500M0 46H500M0 75H500" stroke="#bddcdd" stroke-dasharray="3 5" fill="none" opacity=".7"/>
+            <path id="fill" fill="url(#wash)" stroke="none"/>
+            <path id="curve" fill="none" stroke="#009c84" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+        <div class="track"><div id="bar"></div></div>
+        <div class="readings"><span><b id="count">68,000</b> / 100,000 <span data-bn="ফাইল">files</span></span><span id="speed">454 files/s</span></div>
+      </div>
+      <div class="demo-controls">
+        <span class="simulation"><i></i><span data-bn="ট্রান্সফার ডেমো">Transfer demo</span></span>
+        <button id="restart" type="button"><svg><use href="#icon-restart"/></svg><span data-bn="আবার শুরু">Restart</span></button>
+        <button id="pause" type="button"><svg><use href="#icon-pause"/></svg><span data-bn="বিরতি">Pause</span></button>
+      </div>
+    </div>
+   </div>
+  </section>
+  <section id="features" aria-label="Features"><div class="wrap benefits">
+    <article><svg><use href="#gauge"/></svg><h2 data-bn="একসঙ্গে একাধিক ফাইল">Parallel transfers</h2><p data-bn="একসঙ্গে ৬টি ফাইল দিয়ে শুরু করুন। ড্রাইভের গতি অনুযায়ী ১ থেকে ২৪টি বেছে নিন।">Copy up to 24 files at once. Start with six and tune it for your drive.</p></article>
+    <article><svg><use href="#shield"/></svg><h2 data-bn="SHA-256 যাচাই">SHA-256 verification</h2><p data-bn="কপির পর ডেটা মিলিয়ে নিন। এক ড্রাইভ থেকে অন্য ড্রাইভে মুভ করলে যাচাই স্বয়ংক্রিয়।">Check file contents after copying. Moves between drives are always verified.</p></article>
+    <article><svg><use href="#folder"/></svg><h2 data-bn="Explorer থেকে পেস্ট">Explorer integration</h2><p data-bn="File Explorer-এ Ctrl+V বা রাইট-ক্লিক মেনু থেকে ট্রান্সফার শুরু করুন।">Use Ctrl+V or the right-click menu to start from File Explorer.</p></article>
+    <article><svg><use href="#box"/></svg><h2 data-bn="ইনস্টল ছাড়াই চলবে">Portable by design</h2><p data-bn="একটি ফাইল খুললেই অ্যাপ চালু হবে। যখন খুশি বাংলা ও ইংরেজি বদলে নিন।">Run a single executable. Switch between English and Bengali anytime.</p></article>
+  </div></section>
+
+  <section id="guide" class="section wrap">
+   <div class="guide-grid">
+    <div class="steps">
+      <div class="eyebrow" data-bn="ব্যবহারবিধি">How it works</div>
+      <h2 data-bn="প্রথম ট্রান্সফার">Your first transfer</h2>
+      <div class="step-list">
+       <div class="step">
+        <button class="step-head" aria-expanded="true" aria-controls="step0" data-src="flowcopy.png" data-bn-src="bangla.png"><span class="index">01</span><span data-bn="ফাইল বা ফোল্ডার বেছে নিন">Select files or folders</span><svg><use href="#right"/></svg></button>
+        <p id="step0" data-bn="FlowCopy.exe খুলে কপি বা মুভ বেছে নিন। ফোল্ডার টেনে আনুন, ফাইল বেছে নিন বা ক্লিপবোর্ড থেকে পেস্ট করুন।">Open FlowCopy.exe and choose Copy or Move. Drag in folders, browse for files, or paste items from the clipboard.</p>
+       </div>
+       <div class="step">
+        <button class="step-head" aria-expanded="false" aria-controls="step1" data-src="assets/en.png" data-bn-src="assets/en.png"><span class="index">02</span><span data-bn="গন্তব্য ঠিক করুন">Choose a destination</span><svg><use href="#right"/></svg></button>
+        <p id="step1" data-bn="গন্তব্যের পাথ লিখুন বা বেছে নিন। একই নামের ফোল্ডার মিশে যায়। ফাইলের নাম মিললে এড়িয়ে যান, দুটোই রাখুন অথবা প্রতিস্থাপন করুন।">Enter the folder path or click Browse. Matching folders merge. For matching files, choose Skip existing, Keep both or Replace existing.</p>
+       </div>
+       <div class="step">
+        <button class="step-head" aria-expanded="false" aria-controls="step2" data-src="transfer.png" data-bn-src="transfer.png"><span class="index">03</span><span data-bn="ট্রান্সফার শুরু করুন">Start and review</span><svg><use href="#right"/></svg></button>
+        <p id="step2" data-bn="কপি বা মুভ শুরু করুন। গ্রাফে গতি দেখুন। প্রয়োজনে বিরতি দিন। কোন ফাইল বাদ পড়েছে বা ত্রুটি হয়েছে তা রিপোর্টে দেখুন।">Select Start copy or Start move. Watch the speed graph, pause or resume, and open Report to review skipped files and errors.</p>
+       </div>
+       <div class="step">
+        <button class="step-head" aria-expanded="false" aria-controls="step3" data-src="assets/settings.png" data-bn-src="assets/options.png"><span class="index">04</span><span data-bn="Explorer শর্টকাট চালু করুন">Set up Explorer shortcuts</span><svg><use href="#right"/></svg></button>
+        <p id="step3" data-bn="ইচ্ছা হলে অ্যাপের Explorer সেটিংসে Ctrl+V অথবা Paste with FlowCopy চালু করুন। Explorer থেকে কপি বা কাট করে গন্তব্য ফোল্ডারে পেস্ট করুন। কাজ শুরুর আগে গন্তব্য মিলিয়ে নিন।">Optional. Open Explorer settings in the app and enable Ctrl+V or Paste with FlowCopy. Copy or cut in Explorer, paste into a folder and confirm the destination.</p>
+       </div>
+      </div>
+    </div>
+    <button class="frame" aria-label="Enlarge app screenshot"><img id="screen" src="flowcopy.png" width="760" height="620" alt="FlowCopy file selection" loading="lazy"><span><svg><use href="#zoom"/></svg></span></button>
+   </div>
+  </section>
+
+  <section id="contribute" class="section">
+    <div class="wrap community">
+      <div>
+        <div class="eyebrow" data-bn="অবদান রাখুন">Contribute</div>
+        <h2 data-bn="FlowCopy উন্নত করুন">Help improve FlowCopy</h2>
+        <p data-bn="কোনো ত্রুটি চোখে পড়েছে? কোন Windows সংস্করণে কী করলে সমস্যাটি হয়, কী আশা করেছিলেন এবং আসলে কী হয়েছে তা জানান। ব্যক্তিগত ফাইল, পাথ বা গোপন তথ্য দেবেন না।">Found a bug? Share your Windows version, steps to reproduce it, what you expected and what happened. Leave out private files, personal paths and credentials.</p>
+        <div class="actions">
+         <a href="https://github.com/AbdullahAlMaksud/FlowCopy/issues/new" class="button white"><svg><use href="#git"/></svg><span data-bn="সমস্যা জানান">Open an issue</span><svg><use href="#out"/></svg></a>
+         <a class="text-link" href="https://github.com/AbdullahAlMaksud/FlowCopy" data-bn="সোর্স কোড দেখুন">Browse source</a>
+        </div>
+      </div>
+      <div class="instructions">
+        <h3 data-bn="কোড পাঠানোর নিয়ম">Submitting a pull request</h3>
+        <ol>
+          <li data-bn="আগের ইস্যুগুলো দেখুন। বড় পরিবর্তনের আগে প্রস্তাব নিয়ে আলোচনা করুন। রিপো ফর্ক করে main থেকে নতুন ব্রাঞ্চ খুলুন।">Check existing issues and discuss large changes first. Fork the repository and create a branch from main.</li>
+          <li data-bn="একটি পরিবর্তনে সীমিত থাকুন। নতুন লেখা বাংলা ও ইংরেজিতে দিন। Windows-এ .NET Framework 4.8 দিয়ে রিপোর মূল ফোল্ডার থেকে PowerShell-এ চালান">Focus on one change. Include English and Bengali UI strings. On Windows with .NET Framework 4.8, run these commands in PowerShell from the repository root.</li>
+        </ol>
+        <div class="code"><code>.\build.ps1<br>.\test.ps1</code><button class="copy" aria-label="Copy build commands"><svg><use href="#copy"/></svg></button></div>
+        <ol start="3"><li data-bn="নমুনা ফাইল দিয়ে পরীক্ষা করুন। main ব্রাঞ্চে পুল রিকোয়েস্ট দিন। সংশ্লিষ্ট ইস্যু, পরিবর্তনের কারণ, পরীক্ষার ফল এবং UI বদলালে স্ক্রিনশট যোগ করুন।">Test with disposable files. Open a pull request against main with the issue link, rationale, test results and screenshots for interface changes.</li></ol>
+        <a class="text-link" href="https://github.com/AbdullahAlMaksud/FlowCopy/blob/main/CONTRIBUTING.md"><span data-bn="অবদান রাখার পূর্ণ নির্দেশিকা">Read the contribution guide</span><svg><use href="#out"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section faq" id="faq">
+    <div><div class="eyebrow" data-bn="প্রশ্নোত্তর">FAQ</div>
+     <h2 data-bn="সাধারণ প্রশ্ন">Common questions</h2>
+     <a class="text-link" href="https://github.com/AbdullahAlMaksud/FlowCopy/blob/main/README.md" id="readme"><span data-bn="নির্দেশিকা দেখুন">Read the docs</span><svg><use href="#out"/></svg></a>
+    </div>
+    <div>
+      <details>
+        <summary><span data-bn="অ্যাপটি চালাতে কী লাগবে?">What do I need to run FlowCopy?</span><svg><use href="#plus"/></svg></summary>
+        <p data-bn="৬৪-বিট Windows 10 বা 11 এবং .NET Framework 4.8 বা পরের সংস্করণ লাগবে। FlowCopy.exe ডাউনলোড করে খুলুন। অ্যাপের ওপরের বাংলা বা English বাটনে ভাষা বদলাতে পারবেন।">Windows 10 or 11 (64-bit) with .NET Framework 4.8 or later. Download FlowCopy.exe and run it. There is no installer. To change the language, select বাংলা or English at the top of the app.</p>
+      </details>
+      <details id="verify">
+        <summary><span data-bn="ডাউনলোড করা ফাইল কীভাবে যাচাই করব?">How do I verify the download?</span><svg><use href="#plus"/></svg></summary>
+        <p data-bn="এই অ্যাপটি ডিজিটালি সই করা হয়নি। FlowCopy.exe যেখানে রেখেছেন সেখানে PowerShell খুলে নিচের কমান্ডটি চালান। ফলাফলের সঙ্গে v1.1.0-এর প্রকাশিত SHA-256 চেকসাম মিলিয়ে দেখুন।">The executable is unsigned. In the folder where you saved FlowCopy.exe, run this command in PowerShell. Compare the result with the SHA-256 checksum published for v1.1.0.</p>
+        <div class="code"><code>Get-FileHash .\FlowCopy.exe -Algorithm SHA256</code><button class="copy" aria-label="Copy checksum command"><svg><use href="#copy"/></svg></button></div>
+        <a class="text-link" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.1.0/SHA256SUMS.txt"><span data-bn="প্রকাশিত চেকসাম ডাউনলোড করুন">Download SHA256SUMS.txt</span><svg><use href="#down"/></svg></a>
+      </details>
+      <details>
+        <summary><span data-bn="Explorer-এর সব ট্রান্সফার কি FlowCopy দিয়ে হবে?">Does it replace every Explorer transfer?</span><svg><use href="#plus"/></svg></summary>
+        <p data-bn="না। শর্টকাট চালু করলে FlowCopy চলাকালীন Explorer-এর সমর্থিত ফাইল তালিকায় Ctrl+V কাজ করে। Explorer-এর টুলবার ও ড্র্যাগ-ড্রপ আগের মতোই থাকবে। Windows 11-এ রাইট-ক্লিক করে Show more options দেখুন।">No. When enabled, the paste shortcut works while FlowCopy is running and a supported Explorer file list has focus. Toolbar actions and drag-and-drop inside Explorer keep their usual behavior. On Windows 11, look under Show more options for the context menu.</p>
+      </details>
+      <details>
+        <summary><span data-bn="কতটি ফাইল একসঙ্গে পাঠাব?">How many parallel files should I choose?</span><svg><use href="#plus"/></svg></summary>
+        <p data-bn="প্রথমে ডিফল্ট ৬টি ব্যবহার করুন। HDD বা ধীর USB হলে ১টি বা ২টি চেষ্টা করুন। SSD-তে অনেক ছোট ফাইল থাকলে ৮টি বা ১২টি দিয়ে সময় মেপে দেখুন। বেশি ফাইল একসঙ্গে চালালে কখনো গতি কমেও যায়।">Start with the default of six. For a hard disk or slow USB drive, try one or two. For many small files on an SSD, try eight or twelve and compare the transfer time. Higher settings can also slow a drive down.</p>
+      </details>
+      <details>
+        <summary><span data-bn="মুভ বাতিল করলে কী হবে?">What happens if I cancel a move?</span><svg><use href="#plus"/></svg></summary>
+        <p data-bn="যেসব ফাইল মুভ হয়েছে সেগুলো গন্তব্যে থাকবে। বাদ পড়া ফাইল উৎসেই থাকবে। আবার শুরু করার আগে দুই ফোল্ডার ও রিপোর্ট দেখুন। সেশন শেষ হওয়া পর্যন্ত রিপোর্টে সর্বোচ্চ ১,০০০টি সমস্যা থাকে।">Completed items stay at the destination. Skipped items remain at the source. Check both folders and the report before you retry. The report retains up to 1,000 issues until the session ends.</p>
+      </details>
+      <details>
+        <summary><span data-bn="SHA-256 কী যাচাই করে?">What does SHA-256 check?</span><svg><use href="#plus"/></svg></summary>
+        <p data-bn="এটি উৎস ও গন্তব্যের ফাইলের মূল ডেটা মিলিয়ে দেখে। অন্য ড্রাইভে মুভ করলে মূল ফাইল মোছার আগে কপি যাচাই হয়। পারমিশন, অতিরিক্ত ডেটা স্ট্রিম ও বিশেষ মেটাডেটা এই যাচাইয়ের বাইরে। গুরুত্বপূর্ণ ফাইলের ব্যাকআপ রাখুন।">It compares the main contents of the source and destination files. Cross-drive moves verify the copy before attempting to remove the original. Permissions, alternate streams and special metadata are outside this check. Keep a separate backup of important data.</p>
+      </details>
+      <details>
+        <summary><span data-bn="কীভাবে আপডেট বা সরাব?">How do I update or remove the app?</span><svg><use href="#plus"/></svg></summary>
+        <p data-bn="ট্রান্সফার শেষ করে প্রয়োজনীয় রিপোর্ট রেখে ট্রে আইকনসহ FlowCopy বন্ধ করুন। আপডেট করতে একই জায়গায় নতুন ফাইলটি রাখুন। সরানোর আগে Explorer ও স্টার্টআপ অপশন বন্ধ করে সেভ করুন।">Finish your transfers, save any report you need and exit FlowCopy, including the tray icon. Replace the executable in the same location to update. Before moving or removing the app, turn off its Explorer and startup options and save.</p>
+      </details>
+    </div>
+  </section>
+  <section class="closing">
+    <div class="wrap">
+     <div><h2 data-bn="Windows-এর জন্য FlowCopy">Get FlowCopy for Windows</h2><p data-bn="সংস্করণ ১.১.০ · ৬৪-বিট · ইনস্টল করতে হয় না">Version 1.1.0 · 64-bit · No installation needed</p></div>
+     <a class="button primary" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.1.0/FlowCopy.exe"><svg><use href="#win"/></svg><span data-bn="Windows-এর জন্য ডাউনলোড">Download for Windows</span></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="29" height="29">FlowCopy</a>
+    <span>© 2026 <a href="https://github.com/AbdullahAlMaksud">AbdullahAlMaksud</a></span>
+    <a href="https://github.com/AbdullahAlMaksud/FlowCopy/releases" data-bn="রিলিজ">Releases</a>
+    <a href="https://github.com/AbdullahAlMaksud/FlowCopy/issues" data-bn="ইস্যু">Issues</a>
+    <a href="https://github.com/AbdullahAlMaksud/FlowCopy">GitHub <svg><use href="#out"/></svg></a>
+  </div>
+</footer>
+<dialog id="viewer">
+ <div class="viewer-bar"><strong></strong><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <img alt="">
+ <div class="viewer-buttons">
+   <button class="previous"><svg><use href="#right"/></svg><span data-bn="আগের ধাপ">Previous</span></button><span id="position"></span>
+   <button class="next"><span data-bn="পরের ধাপ">Next</span><svg><use href="#right"/></svg></button>
+ </div>
+</dialog>
+<div role="status" id="notice"></div>
+</body>
+</html>

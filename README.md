@@ -2,7 +2,7 @@
 
 A portable file transfer app for Windows. Copy or move a folder tree, choose what happens when names collide, and review skipped files without interrupting the rest of the batch.
 
-[Download FlowCopy for Windows x64](https://github.com/AbdullahAlMaksud/FlowCopy/releases/latest/download/FlowCopy.exe) · [Releases and checksums](https://github.com/AbdullahAlMaksud/FlowCopy/releases) · [বাংলা নির্দেশিকা](FlowCopy-BN.md)
+[Website](https://abdullahalmaksud.github.io/FlowCopy/) · [Download FlowCopy for Windows x64](https://github.com/AbdullahAlMaksud/FlowCopy/releases/latest/download/FlowCopy.exe) · [Releases and checksums](https://github.com/AbdullahAlMaksud/FlowCopy/releases) · [Contributing](CONTRIBUTING.md) · [বাংলা নির্দেশিকা](FlowCopy-BN.md)
 
 ![FlowCopy showing the copy and move controls, file drop area and destination settings](docs/flowcopy.png)
 
