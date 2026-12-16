@@ -65,7 +65,11 @@ h1 em{font-style:normal;color:var(--teal)}
 .tour{gap:9px;font-weight:590}
 .play{border:1.6px solid currentColor;border-radius:50%;display:grid;place-items:center;height:25px;width:25px}
 .play svg{width:13px;height:13px;margin-left:2px}
-.meta{margin-top:18px;gap:9px;font-size:13px;color:#4d6370;letter-spacing:-.008em}
+.availability{margin-top:16px;color:#006c61;font-size:14px;font-weight:600}
+.availability svg{margin-right:5px;stroke-width:2.5;vertical-align:-.23em}
+.availability a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#75b8ae}
+.availability a:hover{text-decoration-color:currentColor}
+.meta{margin-top:5px;gap:9px;font-size:13px;color:#4d6370;letter-spacing:-.008em}
 .meta a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6f989e}
 .meta a:hover{color:var(--teal)}
 /* Interactive transfer illustration */
@@ -251,7 +255,7 @@ html[lang=bn] .actions{gap:16px}
   .intro .actions,.meta{justify-content:center}
   .intro .actions{gap:19px;margin-top:26px}
   .primary{min-height:52px;padding:0 19px;font-size:15px}
-  .meta{margin-top:14px;gap:8px;font-size:13px}
+  .meta{gap:8px;font-size:13px}
   .hero .tour{gap:8px;font-size:14px}
   .demo{max-width:490px}
   .demo-core{padding:18px 24px}
