@@ -16,7 +16,7 @@ function selectStep(index) {
   const src = bengali ? heading.dataset.bnSrc : heading.dataset.src;
   const title = heading.querySelector('[data-bn]').textContent;
   $('#screen').src = src;
-  $('#screen').alt = 'FlowCopy — ' + title;
+  $('#screen').alt = 'FlowCopy - ' + title;
   if (viewer.open) {
     $('#viewer img').src = src;
     $('#viewer img').alt = $('#screen').alt;
@@ -135,7 +135,7 @@ function language(bn) {
   $('#language span').lang = bn ? 'en' : 'bn';
   $('#readme').href = 'https://github.com/AbdullahAlMaksud/FlowCopy/blob/main/' + (bn ? 'FlowCopy-BN.md' : 'README.md');
   $('.frame').setAttribute('aria-label',words('Enlarge app screenshot','স্ক্রিনশট বড় করে দেখুন'));
-  document.title = words('FlowCopy — Fast file transfers for Windows','FlowCopy — Windows-এ দ্রুত ফাইল ট্রান্সফার');
+  document.title = words('FlowCopy - Fast file transfers for Windows','FlowCopy - Windows-এ দ্রুত ফাইল ট্রান্সফার');
   selectStep(selected);
   demoText();
 }
@@ -175,3 +175,44 @@ root.classList.add('js');
 drawGraph();
 language(saved === 'bn');
 showVerify();
+
+// Ease discrete mouse-wheel steps. Leave touch, fine trackpad input, zoom and dialogs native.
+const wheelMotion = matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+let frame = 0, targetY = 0, startY = 0, startTime = 0;
+function stopWheel() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+}
+function easeWheel(now) {
+  const t = Math.min(1, Math.max(0, (now - startTime) / 220));
+  const top = targetY + (startY - targetY) * (1 - t) ** 3;
+  window.scrollTo({top, behavior: 'instant'});
+  frame = t < 1 ? requestAnimationFrame(easeWheel) : 0;
+}
+function onWheel(e) {
+  const dy = e.deltaY;
+  if (!e.cancelable || e.defaultPrevented || viewer.open || e.ctrlKey || e.metaKey ||
+      e.altKey || e.shiftKey || e.deltaX || !dy || e.deltaMode === 2 ||
+      (e.deltaMode === 0 && (!Number.isInteger(dy) || Math.abs(dy) < 60))) {
+    stopWheel();
+    return;
+  }
+  const pixels = e.deltaMode === 1 ? dy * 24 : dy;
+  startY = window.scrollY;
+  const base = frame && (targetY - startY) * pixels > 0 ? targetY : startY;
+  targetY = Math.max(0, Math.min(root.scrollHeight - root.clientHeight, base + pixels));
+  if (targetY === startY) return stopWheel();
+  e.preventDefault();
+  startTime = performance.now();
+  if (!frame) frame = requestAnimationFrame(easeWheel);
+}
+function syncWheel() {
+  stopWheel();
+  window.removeEventListener('wheel', onWheel);
+  if (wheelMotion.matches) window.addEventListener('wheel', onWheel, {passive: false});
+}
+for (const event of ['pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+  window.addEventListener(event, stopWheel, {passive: true, capture: true});
+}
+wheelMotion.addEventListener('change', syncWheel);
+syncWheel();
