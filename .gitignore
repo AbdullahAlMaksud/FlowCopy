@@ -1,0 +1,12 @@
+/work/
+*.exe
+*.exe.config
+*.dll
+*.g.resources
+*.pdb
+*.log
+*.zip
+/*.png
+.vs/
+Thumbs.db
+/SHA256SUMS.txt
