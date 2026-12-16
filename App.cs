@@ -294,6 +294,9 @@ class App {
         On("browse",delegate{
             string p=Picker.Choose(w,L("গন্তব্য ফোল্ডার","Destination folder"));if(p!=null)Dest.Text=p;
         });
+        Get<Grid>("empty").SizeChanged+=delegate(object sender, SizeChangedEventArgs e){
+            Show("folderArt",e.NewSize.Height>=137);
+        };
         Get<Grid>("empty").MouseLeftButtonUp+=delegate{Btn("files").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));};
         Dest.TextChanged+=delegate{Show("hint",Dest.Text.Length==0);};
         List.AddHandler(Button.ClickEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs a){
@@ -371,7 +374,7 @@ class App {
         try{app.Run();}finally{listener.Unregister(null);}
     }
 #if PREVIEW
-    void Shot(string file,int width=760,int height=598){
+    void Shot(string file,int width=760,int height=620){
         w.Measure(new Size(width,height));w.Arrange(new Rect(0,0,width,height));w.UpdateLayout();
         var root=(FrameworkElement)w.Content;root.Measure(new Size(width,height));root.Arrange(new Rect(0,0,width,height));root.UpdateLayout();
         var bmp=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
@@ -400,10 +403,17 @@ class App {
         Console.WriteLine("Default UI: "+Btn("start").Content);
         CheckType();
         en=true;Refresh();Shot("home.png");
+        var content=(FrameworkElement)w.Content;
+        double fieldTop=Dest.TransformToAncestor(content).Transform(new Point()).Y;
+        var label=Txt("destinationLabel");
+        double labelBottom=label.TransformToAncestor(content).Transform(new Point(0,label.ActualHeight)).Y;
+        if(Dest.ActualWidth<content.ActualWidth-100 || fieldTop<labelBottom)
+            throw new Exception("Destination must span the row below the label.");
+        Console.WriteLine("Destination field width: "+Dest.ActualWidth);
         en=false;Refresh();Shot("bn.png");Shot("compact.png",658,524);
         if(LocalNote("SKIP   abc   —   Already exists")!="এড়িয়ে যাওয়া   abc   —   একই নামের ফাইল আছে")throw new Exception("Report localization failed.");
         Settings(true);Shot("options.png");Settings(false);
-        en=true;Refresh();Add(new[]{@"C:\Projects\বার্ষিক প্রতিবেদন ২০২৬.pdf",@"C:\Projects\Invoices.xlsx"});Shot("en.png");
+        en=true;Refresh();Add(new[]{@"C:\Projects\বার্ষিক প্রতিবেদন ২০২৬.pdf",@"C:\Projects\Invoices.xlsx"});Dest.Text=@"D:\Archive\2026\December\Projects\Documentation\বাংলা নথি\Financial reports";Shot("en.png");
         Settings(true);Shot("settings.png");Settings(false);
         job=new Job{Target=@"D:\Backup\Projects"};t=new Transfer(job){Done=2000,Found=3000,Bytes=4096000,Total=6144000,Scanned=true,Current=@"C:\Projects\Assets\icons\arrow.svg"};
         Show("setup",false);Show("progress",true);

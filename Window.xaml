@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="FlowCopy" Width="778" Height="642" MinWidth="676" MinHeight="568" FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" WindowStartupLocation="CenterScreen" Background="#EFF6FB" Foreground="#192629" UseLayoutRounding="True" AllowDrop="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="FlowCopy" Width="778" Height="664" MinWidth="676" MinHeight="568" FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" WindowStartupLocation="CenterScreen" Background="#EFF6FB" Foreground="#192629" UseLayoutRounding="True" AllowDrop="True">
 <Window.Resources>
  <SolidColorBrush x:Key="muted" Color="#536369"/>
  <SolidColorBrush x:Key="accent" Color="#006F60"/>
@@ -145,7 +145,7 @@
      <Grid Name="empty" Background="Transparent" Cursor="Hand">
       <Rectangle Stroke="#9379AEAC" StrokeThickness="1" StrokeDashArray="5 4" RadiusX="6" RadiusY="6" Fill="#21FFFFFF"/>
       <Viewbox StretchDirection="DownOnly" Margin="8"><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-       <Grid Width="55" Height="45" Margin="0,0,0,14" HorizontalAlignment="Center">
+       <Grid Name="folderArt" Width="55" Height="45" Margin="0,0,0,14" HorizontalAlignment="Center">
         <Path Data="M3 33 V9 Q3 5 7 5 H20 L26 11 H43 Q47 11 47 15 V20" Stroke="#187265" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="#D5EAE5"/>
         <Path Data="M9 18 L11 4 H38 L40 18 Z" Fill="White" Stroke="#819F9B" StrokeThickness="1.3" RenderTransformOrigin=".5,.5">
          <Path.RenderTransform><RotateTransform Angle="-7"/></Path.RenderTransform>
@@ -160,19 +160,26 @@
     </Grid>
    </DockPanel>
   </Border>
-  <Border Grid.Row="1" Style="{StaticResource card}" Margin="0,12,0,0" Padding="18,16,18,17">
+  <Border Grid.Row="1" Style="{StaticResource card}" Margin="0,12,0,0" Padding="18,10,18,16">
    <StackPanel>
-    <DockPanel>
-     <TextBlock Style="{StaticResource h}" Margin="0,0,18,0" Tag="গন্তব্য|Destination"/>
-     <Button Name="browse" DockPanel.Dock="Right" Margin="10,0,0,0" Padding="16,5">
+    <DockPanel LastChildFill="False" Margin="0,0,0,6">
+     <TextBlock Name="destinationLabel" Style="{StaticResource h}" Tag="গন্তব্য|Destination"/>
+     <Button Name="browse" DockPanel.Dock="Right" Padding="9,2" MinHeight="30" Foreground="#006459" FontWeight="SemiBold" BorderBrush="#A8CAD8D9">
       <StackPanel Orientation="Horizontal"><Path Data="M1 12 V3 H6 L8 5 H14 V7 M1 13 L4 7 H16 L13 13 Z" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="18" Height="17" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Tag="বেছে নিন|Browse"/></StackPanel>
      </Button>
-     <Border CornerRadius="6" BorderThickness="1" BorderBrush="#CED7DA" Background="#B5FFFFFF">
-      <Grid><TextBox Name="dest" Padding="11,5" Background="Transparent" VerticalContentAlignment="Center" BorderThickness="0" AllowDrop="False" Height="38"/>
-       <TextBlock Name="hint" IsHitTestVisible="False" Margin="13,0" Foreground="#5C7488" Tag="গন্তব্য ফোল্ডার বেছে নিন|Choose a destination folder"/></Grid>
-     </Border>
     </DockPanel>
-    <Border Background="#3985A8BD" Height="1" Margin="0,16,0,14"/>
+    <Border CornerRadius="6" BorderThickness="1" Background="#CCFFFFFF">
+     <Border.Style><Style TargetType="Border">
+      <Setter Property="BorderBrush" Value="#C2D2D7"/>
+      <Style.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="#8DAEA8"/></Trigger>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#007B69"/></Trigger>
+      </Style.Triggers>
+     </Style></Border.Style>
+      <Grid><TextBox Name="dest" AutomationProperties.LabeledBy="{Binding ElementName=destinationLabel}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Padding="11,5" Background="Transparent" VerticalContentAlignment="Center" BorderThickness="0" AllowDrop="False" Height="38"/>
+       <TextBlock Name="hint" IsHitTestVisible="False" Margin="13,0" Foreground="#5C7488" Tag="ফোল্ডারের পাথ লিখুন অথবা বেছে নিন|Enter a folder path or click Browse"/></Grid>
+    </Border>
+    <Border Background="#3985A8BD" Height="1" Margin="0,14,0,12"/>
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition Width="1.18*"/><ColumnDefinition Width="*"/><ColumnDefinition Width=".95*"/></Grid.ColumnDefinitions>
      <StackPanel Margin="0,0,14,0"><TextBlock Style="{StaticResource small}" Margin="0,0,0,7" Tag="একই নামের ফাইল পেলে|If a file exists"/><ComboBox Name="policy" SelectedIndex="0"><ComboBoxItem Tag="এড়িয়ে যান|Skip existing"/><ComboBoxItem Tag="দুটোই রাখুন|Keep both"/><ComboBoxItem Tag="প্রতিস্থাপন করুন|Replace existing"/></ComboBox></StackPanel>
