@@ -69,9 +69,19 @@ function drawGraph() {
   $('#curve').setAttribute('d', line);
   $('#fill').setAttribute('d', line + ' L500 95 L0 95Z');
 }
+const demo = $('.demo');
+const viewMode = $('#view-mode');
+viewMode.hidden = false;
+viewMode.onclick = () => {
+  demo.classList.toggle('compact');
+  demoText();
+};
 function demoText(){
   const completed = done >= total;
-  $('.demo').classList.toggle('still', !running);
+  demo.classList.toggle('still', !running);
+  const compact = demo.classList.contains('compact');
+  $('#view-mode span').textContent = compact ? words('Expand','বড় ভিউ') : words('Compact view','ছোট ভিউ');
+  $('#view-mode path').setAttribute('d',compact ? 'M1 6V1H6M1 1L6 6M15 10V15H10M10 10L15 15' : 'M1 6H6V1M1 1L6 6M15 10H10V15M10 10L15 15');
   $('#state').textContent = completed ? words('Transfer complete','ট্রান্সফার সম্পন্ন') :
     running ? words('Copying files','ফাইল কপি হচ্ছে') : words('Paused','বিরতিতে');
   $('#pause span').textContent = completed ? words('Replay','আবার দেখুন') :

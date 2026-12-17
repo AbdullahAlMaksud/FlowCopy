@@ -84,13 +84,30 @@
   <Setter Property="Background" Value="{StaticResource glass}"/><Setter Property="BorderBrush" Value="#F9FFFFFF"/><Setter Property="BorderThickness" Value="1.3"/>
   <Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="18,15"/>
  </Style>
+ <Style x:Key="windowButton" TargetType="Button">
+  <Setter Property="Width" Value="22"/><Setter Property="Height" Value="26"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Grid Background="Transparent">
+    <Grid Width="14" Height="14" UseLayoutRounding="False" IsHitTestVisible="False">
+     <Ellipse Name="light" Fill="{TemplateBinding Background}" Stroke="#20000000"/>
+     <ContentPresenter Name="symbol" Opacity="0"/>
+    </Grid>
+   </Grid>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True">
+     <Setter TargetName="symbol" Property="Opacity" Value="1"/>
+    </Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="light" Property="Opacity" Value=".65"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
 </Window.Resources>
 <Grid ClipToBounds="True">
  <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
   <GradientStop Offset="0" Color="#DBF5F4"/><GradientStop Offset=".43" Color="#E5EFFB"/><GradientStop Offset="1" Color="#E8E9FF"/>
  </LinearGradientBrush></Grid.Background>
- <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition Height="*"/></Grid.RowDefinitions>
- <Grid IsHitTestVisible="False" Grid.RowSpan="2">
+ <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+ <Grid Name="backdrop" IsHitTestVisible="False" Grid.RowSpan="2">
   <Grid.Background><RadialGradientBrush Center=".9,.18" GradientOrigin=".9,.18" RadiusX=".55" RadiusY=".5">
    <GradientStop Color="#9BBFFF" Offset="0"/><GradientStop Color="#00B7D5FF" Offset="1"/>
   </RadialGradientBrush></Grid.Background>
@@ -102,18 +119,25 @@
   </RadialGradientBrush></Rectangle.Fill></Rectangle>
   <Path Stretch="Fill" Data="M0,510 C340,570 410,50 790,70 L790,700 H0 Z" Stroke="#49FFFFFF" StrokeThickness="1" Fill="#24FFFFFF" Margin="-20,55,-40,-35"/>
  </Grid>
- <DockPanel LastChildFill="False" Margin="23,0">
+ <Grid Name="header" Height="68" Margin="18,0">
+  <Viewbox Name="brand" Height="28" HorizontalAlignment="Center">
+  <StackPanel Orientation="Horizontal">
   <Border Background="{StaticResource accent}" CornerRadius="8" Width="32" Height="32" BorderBrush="#B0FFFFFF" BorderThickness="1">
    <Path Data="M 0 0 L 7 7 L 0 14 M 8 0 L 15 7 L 8 14" Stroke="White" StrokeThickness="2.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0,0,0"/>
   </Border>
   <TextBlock FontSize="21" FontWeight="SemiBold" Margin="10,0,0,1">FlowCopy</TextBlock>
-  <Button Name="settings" DockPanel.Dock="Right" VerticalAlignment="Center" BorderBrush="#E8FFFFFF" Background="#88FFFFFF" Padding="12,4">
+  </StackPanel>
+  </Viewbox>
+  <DockPanel Name="tools" HorizontalAlignment="Left" LastChildFill="False">
+  <Button Name="settings" DockPanel.Dock="Right" VerticalAlignment="Center" BorderBrush="#E8FFFFFF" Background="#88FFFFFF" Padding="10,4">
    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE713;"/><TextBlock Name="settingsText" Text="Explorer"/><Ellipse Name="lamp" Fill="#839AAD" Width="7" Height="7" Margin="9,0,0,0"/></StackPanel>
   </Button>
-  <Button Name="lang" DockPanel.Dock="Right" VerticalAlignment="Center" Background="Transparent" Margin="0,0,8,0" BorderBrush="Transparent">
+  <Button Name="lang" DockPanel.Dock="Right" VerticalAlignment="Center" Background="Transparent" Padding="8,4" Margin="0,0,6,0" BorderBrush="Transparent">
    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE774;"/><TextBlock FontSize="15" Tag="English|বাংলা"/></StackPanel>
   </Button>
- </DockPanel>
+  </DockPanel>
+ </Grid>
+ <StackPanel Name="lights" Orientation="Horizontal" Panel.ZIndex="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" Background="Transparent"/>
  <Grid Grid.Row="1" Name="setup" Margin="22,0,22,18">
   <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Border Style="{StaticResource card}" Name="sourceCard">
@@ -217,18 +241,113 @@
   </StackPanel>
   <DockPanel Grid.Row="3" LastChildFill="False">
    <Button Name="details" Tag="রিপোর্ট|Report"/>
+   <Button Name="compact" Margin="8,0,0,0">
+    <StackPanel Orientation="Horizontal">
+     <Path Data="M1 6 H6 V1 M6 6 L1 1 M15 10 H10 V15 M10 10 L15 15" Stroke="#29465B" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+     <TextBlock Tag="ছোট ভিউ|Compact view"/>
+    </StackPanel>
+   </Button>
    <Button DockPanel.Dock="Right" Name="pause" Style="{StaticResource primary}"/>
    <Button DockPanel.Dock="Right" Name="cancel" Margin="0,0,10,0"/>
   </DockPanel>
  </Grid>
+ <Border Name="mini" Grid.Row="1" Visibility="Collapsed" Padding="18,4,18,14">
+  <Border.Resources>
+   <Style x:Key="location" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource glass}"/><Setter Property="BorderBrush" Value="#F9FFFFFF"/>
+    <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="Padding" Value="11,0"/><Setter Property="Height" Value="48"/>
+   </Style>
+   <Style x:Key="miniAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Width" Value="34"/><Setter Property="MinHeight" Value="34"/>
+    <Setter Property="Padding" Value="0"/><Setter Property="Background" Value="White"/>
+    <Setter Property="BorderBrush" Value="#DCE5EE"/><Setter Property="Foreground" Value="#163248"/>
+    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="14"/>
+    <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+     <Border Name="circle" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="17">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="circle" Property="Background" Value="#E3F5F2"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="circle" Property="BorderBrush" Value="#1D75CC"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="circle" Property="Background" Value="#C6EBE6"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+   </Style>
+  </Border.Resources>
+  <StackPanel>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="36"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border Style="{StaticResource location}" ToolTip="{Binding ToolTip,ElementName=miniSource}">
+     <DockPanel>
+      <Grid Width="21" Height="18" VerticalAlignment="Center" Margin="0,0,9,0">
+       <Path Fill="#E4A02A" Data="M0 3 Q0 1 2 1 H8 L11 4 H19 Q21 4 21 6 V15 H0 Z"/>
+       <Rectangle Fill="#FFEDB9" Margin="2,5,2,2" RadiusX="1" RadiusY="1"/>
+       <Path Data="M0 8 L13 6 H21 V15 Q21 17 19 17 H2 Q0 17 0 15 Z">
+        <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".5,1"><GradientStop Color="#FFE38A" Offset="0"/><GradientStop Color="#F6BA37" Offset="1"/></LinearGradientBrush></Path.Fill>
+       </Path>
+      </Grid>
+      <TextBlock Name="miniSource" FontSize="{DynamicResource CaptionSize}" TextTrimming="CharacterEllipsis"/>
+     </DockPanel>
+    </Border>
+    <Path Grid.Column="1" Data="M1 6 H13 M8 1 L13 6 8 11" Stroke="#345065" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Border Grid.Column="2" Style="{StaticResource location}" ToolTip="{Binding ToolTip,ElementName=to}">
+     <DockPanel>
+      <Grid Width="21" Height="18" VerticalAlignment="Center" Margin="0,0,9,0">
+       <Path Fill="#1867AE" Data="M0 3 Q0 1 2 1 H8 L11 4 H19 Q21 4 21 6 V15 H0 Z"/>
+       <Path Data="M0 7 L13 5 H21 V15 Q21 17 19 17 H2 Q0 17 0 15 Z">
+        <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".5,1"><GradientStop Color="#65C6FF" Offset="0"/><GradientStop Color="#1686DB" Offset="1"/></LinearGradientBrush></Path.Fill>
+       </Path>
+      </Grid>
+      <TextBlock Name="miniTarget" FontSize="{DynamicResource CaptionSize}" TextTrimming="CharacterEllipsis"/>
+     </DockPanel>
+    </Border>
+   </Grid>
+   <TextBlock Name="miniStatus" Margin="4,13,4,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,ElementName=done}"/>
+   <DockPanel Margin="4,1,4,0">
+    <TextBlock DockPanel.Dock="Right" Width="50" TextAlignment="Right" Text="{Binding Text,ElementName=percent}" FontWeight="SemiBold" Foreground="#006F60"/>
+    <ProgressBar Height="8" Maximum="100" Value="{Binding Value,ElementName=bar,Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate,ElementName=bar}" Foreground="#008E7E" Background="#DFE7F1" BorderThickness="0">
+     <ProgressBar.Style><Style TargetType="ProgressBar">
+      <Style.Triggers><Trigger Property="IsIndeterminate" Value="False">
+       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+        <Grid><Border Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="4"/>
+         <Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="4" HorizontalAlignment="Left"/>
+        </Grid>
+       </ControlTemplate></Setter.Value></Setter>
+      </Trigger></Style.Triggers>
+     </Style></ProgressBar.Style>
+    </ProgressBar>
+   </DockPanel>
+   <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="4,3,4,11">
+    <StackPanel Orientation="Horizontal" TextElement.Foreground="#42586B" TextElement.FontSize="13">
+     <TextBlock Text="{Binding Text,ElementName=size}"/><TextBlock Text="•" Foreground="#8495A4" Margin="12,0"/>
+     <TextBlock Text="{Binding Text,ElementName=elapsed}"/><TextBlock Text="•" Foreground="#8495A4" Margin="12,0"/>
+     <TextBlock Text="{Binding Text,ElementName=speed}"/>
+    </StackPanel>
+   </Viewbox>
+   <DockPanel LastChildFill="False">
+    <Button Name="expand" Background="Transparent" BorderBrush="Transparent" Padding="4,0" MinHeight="34" Foreground="#006F60">
+     <StackPanel Orientation="Horizontal">
+      <Path Data="M1 6 V1 H6 M1 1 L6 6 M15 10 V15 H10 M15 15 L10 10" Stroke="#006F60" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+      <TextBlock Tag="বড় ভিউ|Expand"/>
+     </StackPanel>
+    </Button>
+    <Button Name="miniReport" Tag="রিপোর্ট|Report" Margin="10,0,0,0" Padding="10,0" MinHeight="34" Foreground="#A35314" ToolTip="{Binding Text,ElementName=issues}"/>
+    <Button DockPanel.Dock="Right" Name="miniCancel" Style="{StaticResource miniAction}" ToolTip="{Binding Content,ElementName=cancel}" IsEnabled="{Binding IsEnabled,ElementName=cancel}"/>
+    <Button DockPanel.Dock="Right" Name="miniPause" Style="{StaticResource miniAction}" Margin="0,0,8,0" ToolTip="{Binding Content,ElementName=pause}" IsEnabled="{Binding IsEnabled,ElementName=pause}"/>
+   </DockPanel>
+  </StackPanel>
+ </Border>
  <Border Name="shade" Grid.RowSpan="2" Background="#64112027" Visibility="Collapsed">
   <Border Style="{StaticResource card}" Width="534" Background="#FCFAFCFC" VerticalAlignment="Center" Padding="26">
    <StackPanel>
     <TextBlock FontSize="20" FontWeight="SemiBold" Tag="Windows Explorer সেটিংস|Windows Explorer settings" Margin="0,0,0,20"/>
     <CheckBox Name="hot" FontWeight="SemiBold" Tag="Explorer-এ Ctrl + V দিয়ে FlowCopy খুলুন|Use FlowCopy for Ctrl + V in Explorer"/>
-    <TextBlock Tag="ফাইল তালিকায় পেস্ট করলে গন্তব্যসহ FlowCopy খুলবে। কাজ শুরুর আগে গন্তব্য দেখে নিন। উইন্ডো বন্ধ করলে অ্যাপটি সিস্টেম ট্রেতে চলবে।|Paste in a folder’s file list to review the transfer in FlowCopy. Closing the window keeps the app running in the system tray." Style="{StaticResource small}" TextWrapping="Wrap" Margin="46,4,0,16"/>
+    <TextBlock Tag="গন্তব্য ফোল্ডারে Ctrl+V চাপলেই ছোট ভিউতে কপি বা মুভ শুরু হবে। একই নামের ফাইল এড়িয়ে যাবে। উইন্ডো বন্ধ করলেও অ্যাপ ট্রেতে চলবে।|Press Ctrl+V in the destination folder to copy or move immediately in compact view. Existing files are skipped. Closing the window keeps FlowCopy in the tray." Style="{StaticResource small}" TextWrapping="Wrap" Margin="46,4,0,16"/>
     <CheckBox Name="menu" FontWeight="SemiBold" Tag="রাইট-ক্লিক মেনুতে Paste with FlowCopy যোগ করুন|Add Paste with FlowCopy to the right-click menu"/>
-    <TextBlock Tag="ফোল্ডারের ভেতরে রাইট-ক্লিক করুন। Windows 11-এ Show more options দেখুন।|Right-click inside a folder. On Windows 11, look under Show more options." Style="{StaticResource small}" TextWrapping="Wrap" Margin="46,4,0,16"/>
+    <TextBlock Tag="ছোট ভিউতে সরাসরি কপি বা মুভ শুরু হবে। একই নামের ফাইল এড়িয়ে যাবে। Windows 11-এ Show more options দেখুন।|Starts copying or moving in compact view and skips existing files. On Windows 11, look under Show more options." Style="{StaticResource small}" TextWrapping="Wrap" Margin="46,4,0,16"/>
     <CheckBox Name="login" FontWeight="SemiBold" Tag="সাইন ইন করলে ট্রেতে চালু করুন|Start in the tray at sign-in"/>
     <TextBlock Style="{StaticResource small}" TextWrapping="Wrap" Margin="0,20,0,20" Tag="সেটিংস শুধু আপনার Windows অ্যাকাউন্টে প্রযোজ্য। অ্যাপ সরানোর আগে অপশনগুলো বন্ধ করে সেভ করুন।|These settings apply to your Windows account. Turn them off and save before moving or removing the app."/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Name="back" Tag="বাতিল|Cancel" Margin="0,0,8,0"/><Button Name="save" Style="{StaticResource primary}" Tag="সেভ করুন|Save"/></StackPanel>

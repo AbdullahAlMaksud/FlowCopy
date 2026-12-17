@@ -13,12 +13,16 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Windows.Markup;
 using System.Windows.Input;
+using System.Windows.Shell;
+using System.Windows.Automation;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 using Forms=System.Windows.Forms;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("FlowCopy")]
 [assembly:AssemblyProduct("FlowCopy")]
-[assembly:AssemblyVersion("1.1.0.0")]
-[assembly:AssemblyFileVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyFileVersion("1.2.0.0")]
 
 namespace FlowCopy {
 public class Source {
@@ -27,8 +31,16 @@ public class Source {
     public string Glyph {get{return Directory.Exists(Full)?"\uE8B7":"\uE8A5";}}
 }
 class App {
+    const double FullRadius=32,CompactRadius=20;
+    // WindowChrome passes this value to the native round region as a diameter.
+    static CornerRadius WindowCorners(bool small){
+        return new CornerRadius(2*(small?CompactRadius:FullRadius));
+    }
     Window w;
-    bool en,move,exit,enabled,active,child;
+    bool en,move,exit,enabled,active,child,compact;
+    Size fullSize,fullMinimum;
+    Point fullPosition;
+    bool wasMaximized;
     List<Source> sources=new List<Source>();
     Job job;
     Transfer t;
@@ -51,11 +63,78 @@ class App {
     void Safe(Action action){try{action();}catch(Exception e){Alert(e.GetBaseException().Message);}}
     void Alert(string text){Prompt(text,false);}
     bool Confirm(string text){return Prompt(text,true);}
+    void WindowButton(StackPanel group,string color,string icon,Action action,bool filled=false){
+        var ink=Brush("#B021211A");
+        var symbol=new System.Windows.Shapes.Path{Data=Geometry.Parse(icon),Fill=filled?ink:null,Stroke=filled?null:ink,
+            StrokeThickness=1.6,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round};
+        var button=new Button{Style=(Style)w.FindResource("windowButton"),Background=Brush(color),Content=symbol};
+        button.Click+=delegate{Safe(action);};
+        group.Children.Add(button);
+    }
+    void UpdateLights(Window window,StackPanel group){
+        AutomationProperties.SetName(group.Children[0],L("বন্ধ করুন","Close"));
+        if(group.Children.Count<3)return;
+        AutomationProperties.SetName(group.Children[1],L("ছোট করে রাখুন","Minimize"));
+        AutomationProperties.SetName(group.Children[2],window==w&&compact?L("বড় ভিউ","Expand"):
+            window.WindowState==WindowState.Maximized?L("আগের মাপ","Restore"):L("বড় করুন","Maximize"));
+    }
+    // A borderless window otherwise maximizes behind the taskbar.
+    [StructLayout(LayoutKind.Sequential)]
+    struct MinMaxInfo {
+        public System.Drawing.Point reserved,maxSize,maxPosition,minTrack,maxTrack;
+    }
+    static IntPtr FitWorkArea(IntPtr hwnd,int message,IntPtr wp,IntPtr lp,ref bool handled){
+        const int WM_GETMINMAXINFO=0x24;
+        if(message==WM_GETMINMAXINFO){
+            var display=Forms.Screen.FromHandle(hwnd);
+            var area=display.WorkingArea;
+            var info=(MinMaxInfo)Marshal.PtrToStructure(lp,typeof(MinMaxInfo));
+            info.maxPosition=new System.Drawing.Point(area.Left-display.Bounds.Left,area.Top-display.Bounds.Top);
+            info.maxSize=new System.Drawing.Point(area.Width,area.Height);
+            Marshal.StructureToPtr(info,lp,false);
+            handled=true;
+        }
+        return IntPtr.Zero;
+    }
+    void Frame(Window window,StackPanel group,int height){
+        window.WindowStyle=WindowStyle.None;
+        WindowChrome.SetWindowChrome(window,new WindowChrome{
+            CaptionHeight=height-6,ResizeBorderThickness=new Thickness(window.ResizeMode==ResizeMode.NoResize?0:6),
+            GlassFrameThickness=new Thickness(0),CornerRadius=WindowCorners(window!=w),UseAeroCaptionButtons=false});
+        WindowChrome.SetIsHitTestVisibleInChrome(group,true);
+        WindowButton(group,"#FF605C","M4.4,4.4 L9.6,9.6 M4.4,9.6 L9.6,4.4",window.Close);
+        if(window.ResizeMode==ResizeMode.CanResize){
+            window.SourceInitialized+=delegate{
+                HwndSource.FromHwnd(new WindowInteropHelper(window).Handle).AddHook(FitWorkArea);
+            };
+            WindowButton(group,"#FFBD44","M3.8,7 H10.2",()=>window.WindowState=WindowState.Minimized);
+            WindowButton(group,"#28C840","M3.5,3.5 H9 L3.5,9 Z M10.5,10.5 H5 L10.5,5 Z",delegate{
+                if(window==w&&compact)SetCompact(false);
+                else window.WindowState=window.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
+            },filled:true);
+            window.StateChanged+=delegate{UpdateLights(window,group);};
+        }
+        UpdateLights(window,group);
+    }
+    void DialogFrame(Window dialog,FrameworkElement body){
+        var group=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,
+            VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,14,0),Background=Brushes.Transparent};
+        var caption=new Grid{Height=46};
+        caption.Children.Add(new TextBlock{Text=dialog.Title,FontWeight=FontWeights.SemiBold,
+            HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center});
+        caption.Children.Add(group);
+        var panel=new DockPanel{Background=((Grid)w.Content).Background};
+        DockPanel.SetDock(caption,Dock.Top);
+        panel.Children.Add(caption);panel.Children.Add(body);
+        dialog.Content=panel;
+        Frame(dialog,group,46);
+    }
     bool Prompt(string text,bool confirm){
+        if(!w.IsVisible)Foreground();
         var dialog=new Window{Title="FlowCopy",FontFamily=w.FontFamily,FontSize=w.FontSize,Width=460,
             SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,
             Owner=w,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brush("#F4F7FB"),Foreground=w.Foreground};
-        var panel=new StackPanel{Margin=new Thickness(22)};
+        var panel=new StackPanel{Margin=new Thickness(22,6,22,20)};
         panel.Children.Add(new ScrollViewer{MaxHeight=320,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
             Content=new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap}});
         var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,18,0,0)};
@@ -66,7 +145,7 @@ class App {
         var accept=new Button{Content=confirm?L("হ্যাঁ","Yes"):L("ঠিক আছে","OK"),Style=(Style)w.FindResource("primary"),MinWidth=86,MinHeight=36,IsDefault=!confirm};
         accept.Click+=delegate{dialog.DialogResult=true;};
         actions.Children.Add(accept);panel.Children.Add(actions);
-        dialog.Content=panel;return dialog.ShowDialog()==true;
+        DialogFrame(dialog,panel);return dialog.ShowDialog()==true;
     }
     void Translate(DependencyObject root){
         foreach(object item in LogicalTreeHelper.GetChildren(root)){
@@ -89,6 +168,7 @@ class App {
         w.Resources["TitleSize"]=en?18.0:20.0;
         TextOptions.SetTextFormattingMode(w,en?TextFormattingMode.Display:TextFormattingMode.Ideal);
         Translate(w);
+        UpdateLights(w,Get<StackPanel>("lights"));
         if(tray!=null && tray.ContextMenuStrip!=null)tray.ContextMenuStrip.Items[1].Text=L("বন্ধ করুন","Exit");
         Mode(move);
         UpdateList();
@@ -125,7 +205,9 @@ class App {
         UpdateList();
     }
     void Paste(){
-        var data=Clipboard.GetDataObject();
+        PasteFiles(Clipboard.GetDataObject(),false);
+    }
+    void PasteFiles(IDataObject data,bool direct){
         string[] paths=data==null?null:data.GetData(DataFormats.FileDrop) as string[];
         if(paths==null||paths.Length==0){Alert(L("আগে Explorer থেকে ফাইল কপি বা কাট করুন।","Copy or cut files in Explorer first."));return;}
         bool cut=false;
@@ -135,15 +217,23 @@ class App {
             Alert(L("মুভ ও কপির জন্য আলাদা ট্রান্সফার ব্যবহার করুন।","Use separate transfers for copy and move."));return;
         }
         Mode(cut);Add(paths);
+        if(direct&&sources.Count==paths.Length&&Directory.Exists(Dest.Text))StartTransfer(true);
     }
     void Foreground(){w.Show();if(w.WindowState==WindowState.Minimized)w.WindowState=WindowState.Normal;w.Activate();}
+    void PasteFromExplorer(string path,IDataObject data){
+        Dest.Text=path;
+        Combo("policy").SelectedIndex=(int)Collision.Skip;
+        PasteFiles(data,true);
+    }
     void FromExplorer(string path){
         Safe(delegate{
-            if(t!=null||sources.Count>0||Get<Border>("shade").IsVisible){
+            if(t!=null||sources.Count>0||Get<Border>("shade").Visibility==Visibility.Visible){
                 Process.Start(Assembly.GetExecutingAssembly().Location,"--paste \""+(path.Length>0?path.TrimEnd('\\')+@"\.":"")+"\"");
                 return;
             }
-            Foreground();Dest.Text=path;Combo("policy").SelectedIndex=0;Paste();
+            if(w.WindowState==WindowState.Minimized)w.WindowState=WindowState.Normal;
+            PasteFromExplorer(path,Clipboard.GetDataObject());
+            Foreground();
         });
     }
     void Configure(bool value){
@@ -161,17 +251,69 @@ class App {
         Get<Grid>("setup").IsEnabled=!show;Get<Grid>("progress").IsEnabled=!show;
         Btn("settings").IsEnabled=!show;Btn("lang").IsEnabled=!show;
     }
-    void Start(){
+    void Start(){StartTransfer(false);}
+    void StartTransfer(bool direct){
         string dest=Dest.Text.Trim().Trim('"');
         if(sources.Count==0){Alert(L("আগে ফাইল বা ফোল্ডার যোগ করুন।","Add files or folders first."));return;}
         if(!Directory.Exists(dest)){Alert(L("সঠিক গন্তব্য ফোল্ডার বেছে নিন।","Choose an existing destination folder."));return;}
         var policy=(Collision)Combo("policy").SelectedIndex;
-        if((move||policy==Collision.Replace)&&!Confirm((move?L("মুভ করা ফাইল উৎস থেকে সরে যাবে।\n","Moved items will leave the source.\n"):"")+(policy==Collision.Replace?L("গন্তব্যের একই নামের ফাইল প্রতিস্থাপন করা হবে।\n","Existing files will be replaced.\n"):"")+"\n"+dest+"\n\n"+L("চালিয়ে যাবেন?","Continue?")))return;
+        if(policy==Collision.Replace&&!Confirm(L("গন্তব্যের একই নামের ফাইল প্রতিস্থাপন করা হবে।","Existing files will be replaced.")+
+            "\n\n"+dest+"\n\n"+L("চালিয়ে যাবেন?","Continue?")))return;
         job=new Job{Sources=sources.Select(s=>s.Full).ToArray(),Target=dest,Move=move,Policy=policy,
             Verify=!move&&Box("verify").IsChecked==true,Workers=new[]{6,1,2,4,8,12,16,24}[Combo("threads").SelectedIndex]};
         t=new Transfer(job);active=true;rates.Clear();lastTime=0;lastBytes=0;
         Show("setup",false);Show("progress",true);
+        SetCompact(direct);
         Tick(false);timer.Start();var running=t;Task.Run(()=>running.Run());
+    }
+    static string ShortPath(string path){
+        path=path.Length>Path.GetPathRoot(path).Length?path.TrimEnd('\\'):path;
+        if(path.Length<=16)return path;
+        string parent=Path.GetDirectoryName(path);
+        if(String.IsNullOrEmpty(parent))return path;
+        string name=Path.GetFileName(path);
+        string pair=Path.Combine(Path.GetFileName(parent),name);
+        return pair.Length<=16?pair:@"…\"+name;
+    }
+    void SetCompact(bool value){
+        if(compact==value)return;
+        compact=value;
+        Show("backdrop",!value);Show("tools",!value);Show("progress",!value);Show("mini",value);
+        Get<Grid>("header").Height=value?46:68;
+        Get<Viewbox>("brand").Height=value?22:28;
+        var chrome=WindowChrome.GetWindowChrome(w);
+        chrome.CornerRadius=WindowCorners(value);
+        chrome.CaptionHeight=value?46:62;
+        chrome.ResizeBorderThickness=new Thickness(value?0:6);
+        UpdateLights(w,Get<StackPanel>("lights"));
+        if(value){
+            wasMaximized=w.WindowState==WindowState.Maximized;
+            if(wasMaximized)w.WindowState=WindowState.Normal;
+            fullSize=new Size(w.Width,w.Height);
+            fullMinimum=new Size(w.MinWidth,w.MinHeight);
+            fullPosition=new Point(w.Left,w.Top);
+            w.MinWidth=w.MinHeight=0;
+            w.ResizeMode=ResizeMode.CanMinimize;
+            w.Width=420;w.SizeToContent=SizeToContent.Height;
+            if(w.IsLoaded){
+                w.Left=fullPosition.X+(fullSize.Width-w.Width)/2;
+                w.Top=fullPosition.Y+(fullSize.Height-w.Height)/2;
+            }
+            var source=Txt("miniSource");
+            source.Text=job.Sources.Length==1?ShortPath(job.Sources[0]):job.Sources.Length.ToString("N0")+L("টি আইটেম"," items");
+            source.ToolTip=String.Join("\n",job.Sources.Take(10))+(job.Sources.Length>10?"\n…":"");
+            Txt("miniTarget").Text=ShortPath(job.Target);
+        }else{
+            w.SizeToContent=SizeToContent.Manual;
+            w.ResizeMode=ResizeMode.CanResize;
+            w.MinWidth=fullMinimum.Width;w.MinHeight=fullMinimum.Height;
+            w.Width=fullSize.Width;w.Height=fullSize.Height;
+            var area=SystemParameters.WorkArea;
+            w.Left=double.IsNaN(fullPosition.X)?area.Left+(area.Width-w.Width)/2:fullPosition.X;
+            w.Top=double.IsNaN(fullPosition.Y)?Math.Max(area.Top,area.Top+(area.Height-w.Height)/2):fullPosition.Y;
+            if(wasMaximized)w.WindowState=WindowState.Maximized;
+            Plot();
+        }
     }
     static string Units(double n){
         int i=0;
@@ -205,7 +347,7 @@ class App {
             if(rates.Count>100)rates.RemoveAt(0);
             lastBytes=b;lastTime=seconds;
         }
-        Plot();
+        if(!compact)Plot();
         bool issues=t.Errors+t.Skipped>0;
         Txt("status").Text=finished?(t.Cancelled?L("বাতিল হয়েছে","Cancelled"):issues?L("রিপোর্ট দেখুন","Review report"):L("ট্রান্সফার সম্পন্ন","Transfer complete")):
             t.Cancelled?L("বন্ধ হচ্ছে…","Stopping…"):t.Paused?L("বিরতিতে","Paused"):!t.Scanned?L("ফাইল খোঁজা ও ট্রান্সফার চলছে","Scanning and transferring"):job.Move?L("মুভ হচ্ছে…","Moving…"):L("কপি হচ্ছে…","Copying…");
@@ -225,8 +367,19 @@ class App {
         Btn("cancel").Content=finished?L("গন্তব্য খুলুন","Open folder"):L("বাতিল","Cancel");
         Btn("pause").IsEnabled=Btn("cancel").IsEnabled=finished||!t.Cancelled;
         Btn("details").IsEnabled=finished||issues;
+        var summary=Txt("status").Text;
+        if(!finished&&!t.Cancelled&&!t.Paused&&t.Found>0){
+            string count=t.Found.ToString("N0");
+            summary=L(count+"টি ফাইল "+(job.Move?"মুভ":"কপি")+" হচ্ছে…",
+                (job.Move?"Moving ":"Copying ")+count+(t.Found==1?" file…":" files…"));
+        }
+        Txt("miniStatus").Text=summary;
+        Show("miniReport",issues);
+        Btn("miniPause").Content=finished?"\uE710":t.Paused?"\uE768":"\uE769";
+        Btn("miniCancel").Content=finished?"\uE8B7":"\uE71A";
     }
     void Reset(){
+        SetCompact(false);
         t=null;sources.Clear();Combo("policy").SelectedIndex=0;Mode(false);UpdateList();
         Show("setup",true);Show("progress",false);
     }
@@ -266,13 +419,16 @@ class App {
         var content=new TextBox{IsReadOnly=true,Padding=new Thickness(18),TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,FontSize=w.FontSize};
         content.Text=Txt("status").Text+"\r\n"+Txt("done").Text+"    "+Txt("size").Text+"\r\n"+Txt("issues").Text+"\r\n"+Txt("to").Text+"\r\n\r\n"+
             String.Join("\r\n",job.Sources.Take(100))+(job.Sources.Length>100?"\r\n…":"")+"\r\n\r\n"+String.Join("\r\n",t.Notes.Select(LocalNote))+(t.Errors+t.Skipped>1000?"\r\n…":"");
-        report.Content=content;report.ShowDialog();
+        content.Margin=new Thickness(12,0,12,12);content.Background=Brush("#CAFFFFFF");content.BorderThickness=new Thickness(0);
+        DialogFrame(report,content);report.ShowDialog();
     }
     void Init(){
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Window.xaml"))w=(Window)XamlReader.Load(s);
         var pack=new Uri("pack://application:,,,/"+Assembly.GetExecutingAssembly().GetName().Name+";component/");
         // Resolve by script so mixed names, extensions and numbers keep the same face in either UI language.
         w.FontFamily=new FontFamily(pack,"Segoe UI, ./fonts/#Noto Serif Bengali, Global User Interface");
+        Frame(w,Get<StackPanel>("lights"),68);
+        WindowChrome.SetIsHitTestVisibleInChrome(Get<DockPanel>("tools"),true);
         On("lang",delegate{en=!en;Refresh();Preferences.English=en;});
         On("copy",()=>Mode(false));On("move",()=>Mode(true));
         On("settings",()=>Settings(true));On("back",()=>Settings(false));
@@ -324,13 +480,17 @@ class App {
             e.Handled=true;
         };
         On("start",Start);
-        On("pause",delegate{if(!active)Reset();else{t.Pause(!t.Paused);Tick(false);}});
-        On("cancel",delegate{
+        On("compact",()=>SetCompact(true));On("expand",()=>SetCompact(false));
+        Action pause=delegate{if(!active)Reset();else{t.Pause(!t.Paused);Tick(false);}};
+        Action cancel=delegate{
             if(!active){
                 if(Directory.Exists(job.Target))Process.Start(new ProcessStartInfo(job.Target){UseShellExecute=true});
             }else if(Confirm(L("চলতি কাজ বন্ধ করবেন? সম্পন্ন ফাইলগুলো গন্তব্যে থাকবে।","Stop transferring? Completed items will stay at the destination.")))t.Cancel();
-        });
-        On("details",Report);
+        };
+        On("pause",pause);On("miniPause",pause);
+        On("cancel",cancel);On("miniCancel",cancel);
+        On("details",Report);On("miniReport",Report);
+        Get<Grid>("plot").SizeChanged+=delegate{if(t!=null&&!compact)Plot();};
         timer.Interval=TimeSpan.FromMilliseconds(250);timer.Tick+=delegate{Tick(true);};
         en=Preferences.English;Refresh();
     }
@@ -365,9 +525,12 @@ class App {
             if(hot!=null)hot.Dispose();if(tray!=null)tray.Dispose();
         };
         app.MainWindow=w;
+        if(child)Safe(delegate{
+            string path=args.Length>1&&args[1]!=""?Path.GetFullPath(args[1]):"";
+            PasteFromExplorer(path,Clipboard.GetDataObject());
+        });
         if(!hidden)w.Show();
-        if(child)Safe(delegate{if(args.Length>1&&args[1]!="")Dest.Text=Path.GetFullPath(args[1]);Paste();});
-        else if(args.Length>0&&!args[0].StartsWith("--"))Safe(delegate{Add(args);});
+        if(args.Length>0&&!args[0].StartsWith("--"))Safe(delegate{Add(args);});
         var listener=System.Threading.ThreadPool.RegisterWaitForSingleObject(wake,delegate(object state,bool timeout){
             if(!app.Dispatcher.HasShutdownStarted)app.Dispatcher.BeginInvoke(new Action(Foreground));
         },null,-1,false);
@@ -378,7 +541,14 @@ class App {
         w.Measure(new Size(width,height));w.Arrange(new Rect(0,0,width,height));w.UpdateLayout();
         var root=(FrameworkElement)w.Content;root.Measure(new Size(width,height));root.Arrange(new Rect(0,0,width,height));root.UpdateLayout();
         var bmp=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
-        bmp.Render(root);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));
+        // Rendering the content alone omits the native window's rounded outline.
+        double radius=compact?CompactRadius:FullRadius;
+        var preview=new DrawingVisual();
+        using(var context=preview.RenderOpen()){
+            context.DrawRoundedRectangle(new VisualBrush(root),null,new Rect(0,0,width,height),radius,radius);
+        }
+        bmp.Render(preview);
+        var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));
         using(var f=File.Create(file))encoder.Save(f);
     }
     static void ReadFaces(Drawing drawing,HashSet<string> faces){
@@ -398,6 +568,12 @@ class App {
                 throw new Exception("Missing typeface for mixed-language text.");
         }
     }
+    void PreviewSettings(string file){
+        Settings(true);
+        foreach(string id in new[]{"hot","menu","login"})Box(id).IsChecked=false;
+        Shot(file);
+        Settings(false);
+    }
     void Preview(){
         new Application();Init();
         Console.WriteLine("Default UI: "+Btn("start").Content);
@@ -412,13 +588,33 @@ class App {
         Console.WriteLine("Destination field width: "+Dest.ActualWidth);
         en=false;Refresh();Shot("bn.png");Shot("compact.png",658,524);
         if(LocalNote("SKIP   abc   —   Already exists")!="এড়িয়ে যাওয়া   abc   —   একই নামের ফাইল আছে")throw new Exception("Report localization failed.");
-        Settings(true);Shot("options.png");Settings(false);
+        PreviewSettings("options.png");
         en=true;Refresh();Add(new[]{@"C:\Projects\বার্ষিক প্রতিবেদন ২০২৬.pdf",@"C:\Projects\Invoices.xlsx"});Dest.Text=@"D:\Archive\2026\December\Projects\Documentation\বাংলা নথি\Financial reports";Shot("en.png");
-        Settings(true);Shot("settings.png");Settings(false);
-        job=new Job{Target=@"D:\Backup\Projects"};t=new Transfer(job){Done=2000,Found=3000,Bytes=4096000,Total=6144000,Scanned=true,Current=@"C:\Projects\Assets\icons\arrow.svg"};
+        PreviewSettings("settings.png");
+        job=new Job{Sources=new[]{@"C:\Desktop\Project"},Target=@"D:\Projects"};t=new Transfer(job){Done=2000,Found=3000,Bytes=4096000,Total=6144000,Scanned=true,Current=@"C:\Projects\Assets\icons\arrow.svg"};
         Show("setup",false);Show("progress",true);
         rates.AddRange(new double[]{0,4,8,5,8,7,11,6,8,9,7,9,11,9,11,8,7});
         Tick(false);Txt("elapsed").Text="00:00:05";Txt("speed").Text="800 KiB/s";Shot("progress.png");Plot();Shot("progress.png");
+        active=true;
+        t.Found=23487;t.Bytes=1314260000;t.Total=1932735283;
+        SetCompact(true);
+        foreach(bool english in new[]{true,false}){
+            en=english;Refresh();Txt("elapsed").Text="00:00:42";Txt("speed").Text="24.5 MiB/s";
+            var mini=Get<Border>("mini");
+            mini.Measure(new Size(w.Width,double.PositiveInfinity));
+            Shot(english?"mini.png":"mini-bn.png",(int)w.Width,(int)Math.Ceiling(mini.DesiredSize.Height+Get<Grid>("header").Height));
+        }
+        Btn("miniPause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(!t.Paused||Txt("miniStatus").Text!="বিরতিতে")throw new Exception("Compact pause failed");
+        Btn("expand").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(compact||!t.Paused||w.Width!=778||w.MinWidth!=676)throw new Exception("Expanded view was not restored");
+        Btn("pause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(t.Paused)throw new Exception("Expanded resume failed");
+        SetCompact(true);t.Skipped=1;t.Finished=true;Tick(false);
+        if(Btn("miniReport").Visibility!=Visibility.Visible)throw new Exception("Missing compact report");
+        Btn("miniPause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(compact||t!=null||Get<Grid>("setup").Visibility!=Visibility.Visible)throw new Exception("Compact reset failed");
+        Console.WriteLine("PASS compact view, pause, expand, resume, report and reset");
     }
 #endif
     [STAThread]static int Main(string[] args){

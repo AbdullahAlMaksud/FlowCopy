@@ -15,8 +15,8 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/flow.png" as="image">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=1.2.0">
+  <script defer src="app.js?v=1.2.0"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -61,11 +61,11 @@
   <section class="hero">
    <div class="wrap split">
     <div class="intro">
-      <a class="release" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/tag/v1.1.0"><i></i><span data-bn="সংস্করণ ১.১.০ প্রকাশিত">Version 1.1.0 is here</span><svg><use href="#right"/></svg></a>
+      <a class="release" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/tag/v1.2.0"><i></i><span data-bn="সংস্করণ ১.২.০ প্রকাশিত">Version 1.2.0 is here</span><svg><use href="#right"/></svg></a>
       <h1><span data-bn="হাজারো ফাইল।">Move more.</span><br><em data-bn="কম অপেক্ষা।">Wait less.</em></h1>
-      <p class="lede" data-bn="Windows-এ একসঙ্গে অনেক ফাইল কপি বা মুভ করুন। ট্রান্সফার থামান, আবার শুরু করুন আর কপি শেষে ডেটা মিলিয়ে নিন।">Copy and move thousands of files on Windows. Transfer in parallel, pause when you need to, and verify every copy.</p>
+      <p class="lede" data-bn="Windows Explorer থেকে একসঙ্গে হাজারো ফাইল কপি বা মুভ করুন। ছোট ভিউতে অগ্রগতি দেখুন। দরকার হলে বিরতি দিন বা বড় ভিউতে গতি দেখুন।">Copy or move thousands of files from Windows Explorer. Follow progress in compact view, pause when you need to, or expand to see the speed graph.</p>
       <div class="actions">
-        <a class="button primary" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.1.0/FlowCopy.exe"><svg><use href="#win"/></svg><span data-bn="Windows-এর জন্য ডাউনলোড">Download for Windows</span></a>
+        <a class="button primary" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.2.0/FlowCopy.exe"><svg><use href="#win"/></svg><span data-bn="Windows-এর জন্য ডাউনলোড">Download for Windows</span></a>
         <a class="tour" href="#guide"><span class="play"><svg><use href="#play"/></svg></span><span data-bn="যেভাবে কাজ করে">How it works</span></a>
       </div>
       <p class="availability"><svg aria-hidden="true"><use href="#check"/></svg><span data-bn="সম্পূর্ণ বিনামূল্যে ও ওপেন সোর্স">100% Free &amp; Open Source</span> · <a href="https://github.com/AbdullahAlMaksud/FlowCopy/blob/main/LICENSE" aria-label="MIT License">MIT</a></p>
@@ -73,7 +73,8 @@
     </div>
     <div class="demo" role="group" aria-label="Illustrative file transfer demo">
       <div class="windowbar"><img src="assets/mark.svg" alt="" width="25" height="25">FlowCopy
-        <span class="win-controls" aria-hidden="true"><svg viewBox="0 0 100 16"><path d="M1 8h11M43 3h10v10H43ZM85 3l10 10M95 3 85 13"/></svg></span>
+        <span class="simulation"><i></i><span data-bn="ডেমো">Demo</span></span>
+        <span class="win-controls" aria-hidden="true"><span>×</span><span>−</span><span>⤢</span></span>
       </div>
       <div class="demo-core">
         <div class="journey" aria-hidden="true">
@@ -82,6 +83,11 @@
           <svg class="arrows" viewBox="0 0 62 32"><path d="m4 5 11 11L4 27"/><path d="m23 5 11 11-11 11"/><path d="m42 5 11 11-11 11"/></svg>
           <div class="trail"></div>
           <img src="assets/folder.svg" alt="" width="96" height="80">
+        </div>
+        <div class="paths" aria-hidden="true">
+          <span><img src="assets/folder.svg" alt="">Desktop\Project</span>
+          <svg><use href="#right"/></svg>
+          <span><img src="assets/folder.svg" alt="">D:\Projects</span>
         </div>
         <div class="status"><strong id="state" data-bn="ফাইল কপি হচ্ছে">Copying files</strong><strong id="percent">68%</strong></div>
         <div class="chart">
@@ -96,7 +102,7 @@
         <div class="readings"><span><b id="count">68,000</b> / 100,000 <span data-bn="ফাইল">files</span></span><span id="speed">454 files/s</span></div>
       </div>
       <div class="demo-controls">
-        <span class="simulation"><i></i><span data-bn="ট্রান্সফার ডেমো">Transfer demo</span></span>
+        <button id="view-mode" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6H6V1M1 1L6 6M15 10H10V15M10 10L15 15"/></svg><span></span></button>
         <button id="restart" type="button"><svg><use href="#icon-restart"/></svg><span data-bn="আবার শুরু">Restart</span></button>
         <button id="pause" type="button"><svg><use href="#icon-pause"/></svg><span data-bn="বিরতি">Pause</span></button>
       </div>
@@ -106,7 +112,7 @@
   <section id="features" aria-label="Features"><div class="wrap benefits">
     <article><svg><use href="#gauge"/></svg><h2 data-bn="একসঙ্গে একাধিক ফাইল">Parallel transfers</h2><p data-bn="একসঙ্গে ৬টি ফাইল দিয়ে শুরু করুন। ড্রাইভের গতি অনুযায়ী ১ থেকে ২৪টি বেছে নিন।">Copy up to 24 files at once. Start with six and tune it for your drive.</p></article>
     <article><svg><use href="#shield"/></svg><h2 data-bn="SHA-256 যাচাই">SHA-256 verification</h2><p data-bn="কপির পর ডেটা মিলিয়ে নিন। এক ড্রাইভ থেকে অন্য ড্রাইভে মুভ করলে যাচাই স্বয়ংক্রিয়।">Check file contents after copying. Moves between drives are always verified.</p></article>
-    <article><svg><use href="#folder"/></svg><h2 data-bn="Explorer থেকে পেস্ট">Explorer integration</h2><p data-bn="File Explorer-এ Ctrl+V বা রাইট-ক্লিক মেনু থেকে ট্রান্সফার শুরু করুন।">Use Ctrl+V or the right-click menu to start from File Explorer.</p></article>
+    <article><svg><use href="#folder"/></svg><h2 data-bn="Explorer থেকে পেস্ট">Explorer integration</h2><p data-bn="শর্টকাট চালু করে Ctrl+V চাপলেই ছোট ভিউতে কপি বা মুভ শুরু হবে।">Enable the shortcut, then press Ctrl+V to copy or move immediately in compact view.</p></article>
     <article><svg><use href="#box"/></svg><h2 data-bn="ইনস্টল ছাড়াই চলবে">Portable by design</h2><p data-bn="একটি ফাইল খুললেই অ্যাপ চালু হবে। যখন খুশি বাংলা ও ইংরেজি বদলে নিন।">Run a single executable. Switch between English and Bengali anytime.</p></article>
   </div></section>
 
@@ -126,11 +132,15 @@
        </div>
        <div class="step">
         <button class="step-head" aria-expanded="false" aria-controls="step2" data-src="transfer.png" data-bn-src="transfer.png"><span class="index">03</span><span data-bn="ট্রান্সফার শুরু করুন">Start and review</span><svg><use href="#right"/></svg></button>
-        <p id="step2" data-bn="কপি বা মুভ শুরু করুন। গ্রাফে গতি দেখুন। প্রয়োজনে বিরতি দিন। কোন ফাইল বাদ পড়েছে বা ত্রুটি হয়েছে তা রিপোর্টে দেখুন।">Select Start copy or Start move. Watch the speed graph, pause or resume, and open Report to review skipped files and errors.</p>
+        <p id="step2" data-bn="কপি বা মুভ শুরু করুন। ছোট ভিউ চাপলে ছোট উইন্ডোতে অগ্রগতি দেখবেন। বড় ভিউ চাপলে গ্রাফে ফিরে যাবেন। বাদ পড়া ফাইল ও ত্রুটি রিপোর্টে দেখুন।">Start the transfer. Select Compact view for a smaller window or Expand to return to the speed graph. Open Report to review skipped files and errors.</p>
        </div>
        <div class="step">
-        <button class="step-head" aria-expanded="false" aria-controls="step3" data-src="assets/settings.png" data-bn-src="assets/options.png"><span class="index">04</span><span data-bn="Explorer শর্টকাট চালু করুন">Set up Explorer shortcuts</span><svg><use href="#right"/></svg></button>
-        <p id="step3" data-bn="ইচ্ছা হলে অ্যাপের Explorer সেটিংসে Ctrl+V অথবা Paste with FlowCopy চালু করুন। Explorer থেকে কপি বা কাট করে গন্তব্য ফোল্ডারে পেস্ট করুন। কাজ শুরুর আগে গন্তব্য মিলিয়ে নিন।">Optional. Open Explorer settings in the app and enable Ctrl+V or Paste with FlowCopy. Copy or cut in Explorer, paste into a folder and confirm the destination.</p>
+        <button class="step-head" aria-expanded="false" aria-controls="step3" data-src="assets/mini.png" data-bn-src="assets/mini-bn.png"><span class="index">04</span><span data-bn="ছোট ভিউতে অগ্রগতি দেখুন">Watch progress in compact view</span><svg><use href="#right"/></svg></button>
+        <p id="step3" data-bn="পুরো পাথ দেখতে নামের ওপর মাউস রাখুন। বিরতি দিয়ে আবার কাজ চালাতে পারবেন। সবুজ বোতাম চাপলে বড় ভিউতে ফিরবেন।">Hover over a name to see its full path. Pause or resume here, or use the green button to expand without interrupting the transfer.</p>
+       </div>
+       <div class="step">
+        <button class="step-head" aria-expanded="false" aria-controls="step4" data-src="assets/settings.png" data-bn-src="assets/options.png"><span class="index">05</span><span data-bn="Explorer শর্টকাট চালু করুন">Set up Explorer shortcuts</span><svg><use href="#right"/></svg></button>
+        <p id="step4" data-bn="অ্যাপের Explorer সেটিংসে শর্টকাট চালু করুন। গন্তব্য ফোল্ডারে Ctrl+V চাপলে বা রাইট-ক্লিক মেনু থেকে Paste with FlowCopy বেছে নিলে সরাসরি ছোট ভিউতে কপি বা মুভ শুরু হবে। একই নামের ফাইল এড়িয়ে যাবে।">Enable shortcuts in Explorer settings. In the destination folder, press Ctrl+V or right-click and choose Paste with FlowCopy to copy or move immediately in compact view. Existing files are skipped.</p>
        </div>
       </div>
     </div>
@@ -174,9 +184,9 @@
       </details>
       <details id="verify">
         <summary><span data-bn="ডাউনলোড করা ফাইল কীভাবে যাচাই করব?">How do I verify the download?</span><svg><use href="#plus"/></svg></summary>
-        <p data-bn="এই অ্যাপটি ডিজিটালি সই করা হয়নি। FlowCopy.exe যেখানে রেখেছেন সেখানে PowerShell খুলে নিচের কমান্ডটি চালান। ফলাফলের সঙ্গে v1.1.0-এর প্রকাশিত SHA-256 চেকসাম মিলিয়ে দেখুন।">The executable is unsigned. In the folder where you saved FlowCopy.exe, run this command in PowerShell. Compare the result with the SHA-256 checksum published for v1.1.0.</p>
+        <p data-bn="এই অ্যাপটি ডিজিটালি সই করা হয়নি। FlowCopy.exe যেখানে রেখেছেন সেখানে PowerShell খুলে নিচের কমান্ডটি চালান। ফলাফলের সঙ্গে v1.2.0-এর প্রকাশিত SHA-256 চেকসাম মিলিয়ে দেখুন।">The executable is unsigned. In the folder where you saved FlowCopy.exe, run this command in PowerShell. Compare the result with the SHA-256 checksum published for v1.2.0.</p>
         <div class="code"><code>Get-FileHash .\FlowCopy.exe -Algorithm SHA256</code><button class="copy" aria-label="Copy checksum command"><svg><use href="#copy"/></svg></button></div>
-        <a class="text-link" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.1.0/SHA256SUMS.txt"><span data-bn="প্রকাশিত চেকসাম ডাউনলোড করুন">Download SHA256SUMS.txt</span><svg><use href="#down"/></svg></a>
+        <a class="text-link" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.2.0/SHA256SUMS.txt"><span data-bn="প্রকাশিত চেকসাম ডাউনলোড করুন">Download SHA256SUMS.txt</span><svg><use href="#down"/></svg></a>
       </details>
       <details>
         <summary><span data-bn="Explorer-এর সব ট্রান্সফার কি FlowCopy দিয়ে হবে?">Does it replace every Explorer transfer?</span><svg><use href="#plus"/></svg></summary>
@@ -202,8 +212,8 @@
   </section>
   <section class="closing">
     <div class="wrap">
-     <div><h2 data-bn="Windows-এর জন্য FlowCopy">Get FlowCopy for Windows</h2><p data-bn="সংস্করণ ১.১.০ · ৬৪-বিট · ইনস্টল করতে হয় না">Version 1.1.0 · 64-bit · No installation needed</p></div>
-     <a class="button primary" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.1.0/FlowCopy.exe"><svg><use href="#win"/></svg><span data-bn="Windows-এর জন্য ডাউনলোড">Download for Windows</span></a>
+     <div><h2 data-bn="Windows-এর জন্য FlowCopy">Get FlowCopy for Windows</h2><p data-bn="সংস্করণ ১.২.০ · ৬৪-বিট · ইনস্টল করতে হয় না">Version 1.2.0 · 64-bit · No installation needed</p></div>
+     <a class="button primary" href="https://github.com/AbdullahAlMaksud/FlowCopy/releases/download/v1.2.0/FlowCopy.exe"><svg><use href="#win"/></svg><span data-bn="Windows-এর জন্য ডাউনলোড">Download for Windows</span></a>
     </div>
   </section>
 </main>
